@@ -207,8 +207,8 @@ end
 
 local function updateNaturalPhenomena()
     local phcfg = Config.Phenomena or {}
-    local wt = GetWorldTime() or {}
-    local hour = wt.hour or wt.hours or 12
+    local wtDay, wtHour = GetWorldTime()
+    local hour = (type(wtDay) == 'table' and (wtDay.hour or wtDay.hours)) or tonumber(wtHour) or 12
     local now = GetGameTimer()
     local changed = false
 
