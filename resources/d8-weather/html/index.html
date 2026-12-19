@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>d8-weather</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- Full-viewport procedural weather overlay canvas -->
+    <canvas id="fx-canvas"></canvas>
+    <div id="fx-vignette"></div>
+    <div id="fx-flash"></div>
+
+    <!-- Compact Minimal Dark Weather HUD Badge -->
+    <aside id="weather-hud" class="hud hidden" aria-label="Weather status">
+        <div class="hud-row hud-top">
+            <span id="hud-biome" class="hud-biome">PINE FOREST</span>
+            <span id="hud-shelter" class="hud-pill">EXPOSED</span>
+        </div>
+        <div class="hud-row hud-main">
+            <span id="hud-condition" class="hud-condition">Clear</span>
+            <span id="hud-temp" class="hud-temp">68°F</span>
+        </div>
+        <div class="hud-row hud-meta">
+            <span id="hud-wind">4.0 m/s N</span>
+            <span id="hud-phenomenon" class="hud-phenomenon"></span>
+        </div>
+        <div id="hud-alert" class="hud-alert hidden">
+            <span class="alert-dot"></span>
+            <span id="hud-alert-text">TORNADO WARNING</span>
+        </div>
+    </aside>
+
+    <!-- Admin Weather Control Panel (/weatherui) -->
+    <section id="admin-panel" class="admin-overlay hidden" role="dialog" aria-label="Weather Control Panel">
+        <div class="panel">
+            <header class="panel-header">
+                <div>
+                    <h1 class="panel-title">WEATHER CONTROL</h1>
+                    <p class="panel-subtitle">d8-weather · Server-Authoritative Environment</p>
+                </div>
+                <div class="header-meta">
+                    <span id="meta-power" class="meta-badge">POWER: DAY8</span>
+                    <span id="meta-turbines" class="meta-badge">TURBINES: 0</span>
+                    <button id="btn-close" class="btn btn-ghost" type="button">ESC · CLOSE</button>
+                </div>
+            </header>
+
+            <div class="panel-body">
+                <div class="section">
+                    <div class="section-head">
+                        <h2>TARGET BIOME</h2>
+                        <button id="btn-refresh" class="btn btn-sm" type="button">REFRESH</button>
+                    </div>
+                    <div id="biome-tabs" class="btn-row">
+                        <button class="btn tab active" data-biome="all" type="button">All Biomes</button>
+                        <button class="btn tab" data-biome="pine_forest" type="button">Pine Forest</button>
+                        <button class="btn tab" data-biome="desert" type="button">Desert</button>
+                        <button class="btn tab" data-biome="snow" type="button">Snow</button>
+                        <button class="btn tab" data-biome="burnt_forest" type="button">Burnt Forest</button>
+                        <button class="btn tab" data-biome="wasteland" type="button">Wasteland</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-head">
+                        <h2>WEATHER PRESETS</h2>
+                        <button class="btn btn-sm" data-preset="reset" type="button">RESET TO NATURAL</button>
+                    </div>
+                    <div id="preset-grid" class="preset-grid">
+                        <button class="btn" data-preset="clear" type="button">Clear</button>
+                        <button class="btn" data-preset="rain" type="button">Rain</button>
+                        <button class="btn" data-preset="storm" type="button">Thunderstorm</button>
+                        <button class="btn" data-preset="snow" type="button">Snowfall</button>
+                        <button class="btn" data-preset="blizzard" type="button">Blizzard</button>
+                        <button class="btn" data-preset="fog" type="button">Dense Fog</button>
+                        <button class="btn" data-preset="sandstorm" type="button">Sandstorm</button>
+                        <button class="btn" data-preset="acid" type="button">Acid Rain</button>
+                        <button class="btn" data-preset="hail" type="button">Hailstorm</button>
+                        <button class="btn" data-preset="ashfall" type="button">Ashfall</button>
+                        <button class="btn" data-preset="aurora" type="button">Aurora</button>
+                        <button class="btn" data-preset="rainbow" type="button">Rainbow</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-head">
+                        <h2>NATURAL DISASTERS &amp; EVENTS</h2>
+                        <button id="btn-stop-events" class="btn btn-sm btn-accent" type="button">STOP ALL EVENTS</button>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn" data-event="tornado" type="button">Trigger Tornado</button>
+                        <button class="btn" data-event="earthquake" type="button">Trigger Earthquake</button>
+                        <button class="btn" data-event="horde_fog" type="button">Trigger Horde Fog</button>
+                        <button class="btn" data-event="lightning" type="button">Strike Lightning</button>
+                    </div>
+                    <div id="active-events" class="events-list">
+                        <span class="muted">No active weather events.</span>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-head">
+                        <h2>LOCAL FORECAST</h2>
+                    </div>
+                    <div id="forecast-strip" class="forecast-strip">
+                        <span class="muted">Waiting for forecast telemetry...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>

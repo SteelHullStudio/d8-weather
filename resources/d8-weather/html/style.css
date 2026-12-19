@@ -1,0 +1,375 @@
+/* DAY8 Minimal Dark theme for d8-weather */
+:root {
+    --bg: #130f0c;
+    --panel: #1a1512;
+    --panel-alt: #241e19;
+    --deep: #0d0a08;
+    --border: #2e2620;
+    --text: #f5ebe2;
+    --muted: #a89c90;
+    --faint: #766b60;
+    --accent: #e3561a;
+    --accent-hover: #f06a2c;
+    --ok: #8fcf3c;
+    --radius: 2px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    user-select: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Full-screen procedural weather canvas */
+#fx-canvas,
+#fx-vignette,
+#fx-flash {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+#fx-canvas {
+    z-index: 1;
+}
+
+#fx-vignette {
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.6s ease, background 0.6s ease;
+}
+
+#fx-flash {
+    z-index: 3;
+    background: rgba(245, 235, 226, 0.45);
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+}
+
+#fx-flash.active {
+    opacity: 1;
+    transition: none;
+}
+
+/* Compact Minimal Dark HUD Badge */
+.hud {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+    min-width: 204px;
+    background: rgba(26, 21, 18, 0.88);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    pointer-events: none;
+}
+
+.hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.hud-top {
+    margin-bottom: 4px;
+}
+
+.hud-biome {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.hud-pill {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 2px 5px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--deep);
+    color: var(--muted);
+}
+
+.hud-pill.sheltered {
+    color: var(--ok);
+    border-color: rgba(143, 207, 60, 0.35);
+}
+
+.hud-main {
+    margin-bottom: 4px;
+}
+
+.hud-condition {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.hud-temp {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+}
+
+.hud-meta {
+    font-size: 11px;
+    color: var(--faint);
+}
+
+.hud-phenomenon {
+    color: var(--ok);
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+}
+
+.hud-alert {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+}
+
+.alert-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--accent);
+}
+
+/* Admin Weather Control Panel */
+.admin-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(13, 10, 8, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.panel {
+    width: 100%;
+    max-width: 760px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text);
+}
+
+.panel-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.meta-badge {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 4px 8px;
+    background: var(--deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+}
+
+.panel-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.section-head h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+}
+
+.btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.preset-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.btn {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 11px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.btn:hover {
+    background: #2d251f;
+    border-color: var(--faint);
+}
+
+.btn.active,
+.btn-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #130f0c;
+    font-weight: 600;
+}
+
+.btn.active:hover,
+.btn-accent:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.btn-ghost {
+    background: var(--deep);
+    color: var(--muted);
+}
+
+.btn-sm {
+    padding: 4px 8px;
+    font-size: 11px;
+}
+
+.events-list {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.event-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.forecast-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.forecast-card {
+    background: var(--deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.forecast-time {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.forecast-cond {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--text);
+}
+
+.forecast-meta {
+    font-size: 11px;
+    color: var(--faint);
+}
+
+.muted {
+    color: var(--faint);
+    font-size: 12px;
+}
