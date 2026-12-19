@@ -1,0 +1,11 @@
+# Local server overrides (generated on first start from config.default.lua)
+resources/d8-weather/config.lua
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
