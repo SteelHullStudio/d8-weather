@@ -21,6 +21,7 @@ local function sendHudUpdate()
     local uiCfg = snap.ui or {}
     local precip = biomeData.precip or 'none'
     local phenomena = biomeData.phenomena or {}
+    ClientEffects.UpdateAurora(phenomena.aurora == true)
 
     local activeBanner = nil
     if type(snap.events) == 'table' and #snap.events > 0 then

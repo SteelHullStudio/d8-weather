@@ -12,10 +12,12 @@ ClientEffects = {
     earthquakeRollAngle = 0.0,
     lastIndoorState = nil,
     indoorFog = 1.0,
+    aurora = nil,
 }
 
+-- Both values go in one call: a resource has one set of local atmosphere overrides, a new call replaces it.
 local function pushAtmosphere()
-    SetAtmosphereOverrides({ indoorFogFactor = ClientEffects.indoorFog or 1.0 })
+    SetAtmosphereOverrides({ indoorFogFactor = ClientEffects.indoorFog or 1.0, aurora = ClientEffects.aurora or 0.0 })
 end
 
 local function discoverParticles()
@@ -99,6 +101,15 @@ function ClientEffects.UpdateIndoorAtmosphere(underRoof, skyExposure, uiCfg)
     if isIndoor ~= ClientEffects.lastIndoorState then
         ClientEffects.lastIndoorState = isIndoor
         ClientEffects.indoorFog = isIndoor and indoorFactor or 1.0
+        pushAtmosphere()
+    end
+end
+
+--- Northern lights in the night sky (drawn by Day8Core 0.7.186 and newer; older versions ignore the value).
+function ClientEffects.UpdateAurora(on)
+    local v = on and 1.0 or 0.0
+    if v ~= ClientEffects.aurora then
+        ClientEffects.aurora = v
         pushAtmosphere()
     end
 end

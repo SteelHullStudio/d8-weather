@@ -72,7 +72,7 @@ Config = {
     -- Sky & Atmospheric Phenomena
     -- =========================================================================
     Phenomena = {
-        -- Aurora borealis at night in snow and pine_forest biomes when skies are clear (shown in the weather badge).
+        -- Aurora borealis in the night sky in snow and pine_forest biomes when skies are clear (needs Day8Core 0.7.186).
         EnableAurora = true,
         -- Rainbows appearing briefly after rain clears during daylight hours.
         EnableRainbows = true,
