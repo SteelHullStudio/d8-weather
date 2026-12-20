@@ -292,6 +292,8 @@
             hudEl.classList.add('hidden');
         } else {
             hudEl.classList.remove('hidden');
+            hudEl.classList.remove('pos-top-center', 'pos-top-left', 'pos-top-right');
+            hudEl.classList.add('pos-' + (['top-left', 'top-right'].includes(ui.hudPosition) ? ui.hudPosition : 'top-center'));
             hudBiome.textContent = (msg.biomeLabel || msg.biome || 'UNKNOWN').toUpperCase();
             hudShelter.textContent = msg.underRoof ? 'SHELTERED' : 'EXPOSED';
             hudShelter.classList.toggle('sheltered', !!msg.underRoof);

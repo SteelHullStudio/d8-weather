@@ -287,6 +287,9 @@ Config = {
     UI = {
         -- Show the compact Minimal Dark weather HUD badge on the client.
         ShowHudBadge = true,
+        -- Where the badge sits: 'top-center' (under the game's compass), 'top-left' or 'top-right' (below the
+        -- game's biome box). The temperature is the one the game shows at the player.
+        HudPosition = 'top-center',
         -- Enable procedural screen weather overlays (rain droplets, frost, sandstorm, aurora).
         EnableOverlays = true,
         -- Master overlay opacity scale (0.0 .. 1.0).

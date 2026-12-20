@@ -67,6 +67,7 @@ function WeatherBuildClientSnapshot()
         turbineCount = WeatherCountTurbines(),
         ui = {
             showHudBadge = not (Config.UI and Config.UI.ShowHudBadge == false),
+            hudPosition = (Config.UI and Config.UI.HudPosition) or 'top-center',
             enableOverlays = not (Config.UI and Config.UI.EnableOverlays == false),
             overlayOpacity = (Config.UI and Config.UI.OverlayOpacity) or 0.85,
             maxGustCameraRoll = (Config.UI and Config.UI.MaxGustCameraRoll) or 2.2,

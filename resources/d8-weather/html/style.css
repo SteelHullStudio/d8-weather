@@ -82,6 +82,11 @@ html, body {
     pointer-events: none;
 }
 
+/* Under the game's compass, centred: the free spot on the game's own HUD. Top right is the game's biome box. */
+.hud.pos-top-center { top: 10vh; right: auto; left: 50%; transform: translateX(-50%); }
+.hud.pos-top-left { top: 40px; left: 16px; right: auto; }
+.hud.pos-top-right { top: 12vh; right: 16px; }
+
 .hud-row {
     display: flex;
     align-items: center;

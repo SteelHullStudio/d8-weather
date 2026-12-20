@@ -5,6 +5,7 @@
 local RES_NAME = GetCurrentResourceName()
 
 local ClientState = {
+    gameTemp = nil,   -- the outside temperature the game shows at the player (°F), from playerStatsChanged
     serverSnap = nil,
     adminOpen = false,
     lastSample = nil,
@@ -36,7 +37,7 @@ local function sendHudUpdate()
         rain = biomeData.rain or s.rain or 0,
         snow = biomeData.snow or s.snow or 0,
         fog = biomeData.fog or s.fog or 0,
-        temp = math.floor((biomeData.temp or s.temp or 68) + 0.5),
+        temp = math.floor((ClientState.gameTemp or biomeData.temp or s.temp or 68) + 0.5),
         windSpeed = D8Weather.Round(s.windSpeed or 0, 1),
         windDir = math.floor((s.windDir or 0) + 0.5),
         windCompass = D8Weather.CompassDir(s.windDir or 0),
@@ -51,6 +52,23 @@ local function sendHudUpdate()
         ui = uiCfg,
     })
 end
+
+-- The game's own outside temperature at the player (what its compass shows), so the badge never disagrees with it
+AddEventHandler('playerStatsChanged', function(stats)
+    if type(stats) == 'table' and type(stats.temperature) == 'number' then ClientState.gameTemp = stats.temperature end
+end)
+CreateThread(function()
+    local get = rawget(_G, 'GetPlayerStats')
+    if not get then return end
+    for _ = 1, 30 do
+        local st = get()
+        if type(st) == 'table' and type(st.temperature) == 'number' then
+            if ClientState.gameTemp == nil then ClientState.gameTemp = st.temperature end
+            return
+        end
+        Wait(2000)
+    end
+end)
 
 -- =============================================================================
 -- Server -> Client Net Events
