@@ -72,7 +72,7 @@ Config = {
     -- Sky & Atmospheric Phenomena
     -- =========================================================================
     Phenomena = {
-        -- Aurora borealis visible at night in snow and pine_forest biomes when skies are clear.
+        -- Aurora borealis at night in snow and pine_forest biomes when skies are clear (shown in the weather badge).
         EnableAurora = true,
         -- Rainbows appearing briefly after rain clears during daylight hours.
         EnableRainbows = true,
@@ -290,7 +290,7 @@ Config = {
         -- Where the badge sits: 'top-center' (under the game's compass), 'top-left' or 'top-right' (below the
         -- game's biome box). The temperature is the one the game shows at the player.
         HudPosition = 'top-center',
-        -- Enable procedural screen weather overlays (rain droplets, frost, sandstorm, aurora).
+        -- Enable procedural screen weather overlays (rain droplets, frost, sandstorm).
         EnableOverlays = true,
         -- Master overlay opacity scale (0.0 .. 1.0).
         OverlayOpacity = 0.85,

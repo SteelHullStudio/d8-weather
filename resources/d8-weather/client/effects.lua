@@ -11,7 +11,12 @@ ClientEffects = {
     earthquakeRollUntil = 0,
     earthquakeRollAngle = 0.0,
     lastIndoorState = nil,
+    indoorFog = 1.0,
 }
+
+local function pushAtmosphere()
+    SetAtmosphereOverrides({ indoorFogFactor = ClientEffects.indoorFog or 1.0 })
+end
 
 local function discoverParticles()
     if ClientEffects.discoveredParticles ~= nil then
@@ -93,11 +98,8 @@ function ClientEffects.UpdateIndoorAtmosphere(underRoof, skyExposure, uiCfg)
     local isIndoor = underRoof or (skyExposure < 0.25)
     if isIndoor ~= ClientEffects.lastIndoorState then
         ClientEffects.lastIndoorState = isIndoor
-        if isIndoor then
-            SetAtmosphereOverrides({ indoorFogFactor = indoorFactor })
-        else
-            SetAtmosphereOverrides({ indoorFogFactor = 1.0 })
-        end
+        ClientEffects.indoorFog = isIndoor and indoorFactor or 1.0
+        pushAtmosphere()
     end
 end
 

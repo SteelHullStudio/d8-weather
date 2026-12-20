@@ -130,66 +130,6 @@
             const damp = state.underRoof ? 0.2 : 1.0;
             const alphaScale = state.overlayOpacity * damp;
 
-            // Aurora Borealis: layered curtains with vertical rays across the upper sky
-            if (state.phenomena && state.phenomena.aurora && !state.underRoof) {
-                const op = state.overlayOpacity;
-                const w = canvas.width;
-                const h = canvas.height;
-                const t = now * 0.00045;
-
-                ctx.save();
-                ctx.globalCompositeOperation = 'screen';
-
-                // Soft ambient upper-sky glow
-                const skyGlow = ctx.createLinearGradient(0, 0, 0, h * 0.44);
-                skyGlow.addColorStop(0.0, `rgba(38, 224, 156, ${0.20 * op})`);
-                skyGlow.addColorStop(0.45, `rgba(48, 178, 212, ${0.11 * op})`);
-                skyGlow.addColorStop(1.0, 'rgba(30, 90, 140, 0)');
-                ctx.fillStyle = skyGlow;
-                ctx.fillRect(0, 0, w, h * 0.44);
-
-                const curtains = [
-                    { yBase: 0.24, amp: 0.055, rayH: 0.23, freq: 2.4, speed: 1.0, phase: 0.0, peak: 0.50, r1: '46, 255, 168', r2: '52, 206, 232', r3: '148, 92, 245' },
-                    { yBase: 0.18, amp: 0.045, rayH: 0.20, freq: 3.3, speed: -0.75, phase: 1.9, peak: 0.36, r1: '64, 242, 198', r2: '82, 168, 248', r3: '172, 98, 248' },
-                    { yBase: 0.30, amp: 0.035, rayH: 0.15, freq: 1.8, speed: 0.55, phase: 3.7, peak: 0.28, r1: '42, 235, 142', r2: '46, 198, 192', r3: '112, 130, 238' },
-                ];
-
-                const cols = Math.max(64, Math.min(120, Math.floor(w / 14)));
-                const colW = (w / cols) + 1.5;
-
-                for (const c of curtains) {
-                    for (let i = 0; i < cols; i++) {
-                        const u = (i + 0.5) / cols;
-                        const edgeFade = Math.sin(u * Math.PI);
-                        if (edgeFade < 0.04) continue;
-
-                        const wave = Math.sin(u * Math.PI * c.freq + t * c.speed + c.phase)
-                            + 0.45 * Math.sin(u * Math.PI * (c.freq * 1.9) - t * c.speed * 1.3 + c.phase);
-                        const fold = 0.55 + 0.45 * Math.sin(u * 26.0 + t * c.speed * 2.2 + c.phase);
-                        const shimmer = 0.72 + 0.28 * Math.sin(u * 13.0 - t * 1.8 + c.phase);
-
-                        const bottomY = h * (c.yBase + c.amp * wave);
-                        const rayHeight = h * c.rayH * (0.65 + 0.55 * fold);
-                        const topY = Math.max(0, bottomY - rayHeight);
-                        const alpha = c.peak * edgeFade * fold * shimmer * op;
-                        if (alpha < 0.015) continue;
-
-                        const x = i * (w / cols);
-                        const rg = ctx.createLinearGradient(0, bottomY, 0, topY);
-                        rg.addColorStop(0.0, `rgba(${c.r1}, 0)`);
-                        rg.addColorStop(0.14, `rgba(${c.r1}, ${alpha})`);
-                        rg.addColorStop(0.48, `rgba(${c.r2}, ${alpha * 0.72})`);
-                        rg.addColorStop(0.82, `rgba(${c.r3}, ${alpha * 0.36})`);
-                        rg.addColorStop(1.0, `rgba(${c.r3}, 0)`);
-
-                        ctx.fillStyle = rg;
-                        ctx.fillRect(x, topY, colW, bottomY - topY);
-                    }
-                }
-
-                ctx.restore();
-            }
-
             // Rainbow subtle arc
             if (state.phenomena && state.phenomena.rainbow && !state.underRoof) {
                 const cx = canvas.width * 0.5;
