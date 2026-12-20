@@ -158,7 +158,7 @@ CreateThread(function()
             local x, y, z = pos.x, pos.y, pos.z
             local heading = GetEntityHeading(ped) or 0.0
             local biome = GetBiomeAt(x, z) or 'pine_forest'
-            local w = GetBiomeWeather(biome) or {}
+            local w = D8Weather.ReadBiome(biome) or {}
             local wind = GetWindAt(x, y + 1.5, z) or {}
             local underRoof = IsUnderRoof(x, y + 1.0, z)
             local skyExposure = GetSkyExposure(x, y + 1.0, z) or 1.0

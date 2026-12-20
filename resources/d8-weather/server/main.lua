@@ -45,7 +45,7 @@ function WeatherBuildClientSnapshot()
 
     local biomes = {}
     for _, b in ipairs(D8Weather.Biomes) do
-        local w = GetBiomeWeather(b) or {}
+        local w = D8Weather.ReadBiome(b) or {}
         biomes[b] = {
             preset = WeatherState.biomePresets[b],
             precip = WeatherState.biomePrecip[b] or 'none',
@@ -95,7 +95,7 @@ end
 -- =============================================================================
 exports('GetCurrentWeather', function(biome)
     local b = D8Weather.NormalizeBiome(biome) or 'pine_forest'
-    local w = GetBiomeWeather(b) or {}
+    local w = D8Weather.ReadBiome(b) or {}
     return {
         biome = b,
         preset = WeatherState.biomePresets[b],

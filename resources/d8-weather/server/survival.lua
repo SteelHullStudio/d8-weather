@@ -87,7 +87,7 @@ local function evaluatePlayerSurvival(source)
 
     local biome = GetBiomeAt(x, z) or 'pine_forest'
     local precip = WeatherState.biomePrecip[biome] or 'none'
-    local w = GetBiomeWeather(biome) or {}
+    local w = D8Weather.ReadBiome(biome) or {}
     local linerTier = refreshPlayerLinerTier(source)
     local mitigation = getLinerReduction(linerTier)
     local severity = 1.0 - mitigation

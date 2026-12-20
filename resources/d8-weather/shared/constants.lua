@@ -2,6 +2,32 @@
 
 D8Weather = D8Weather or {}
 
+-- d8-weather thinks in cloud and fog cover 0..1 and wind in m/s; Day8Core (and the game) take cloud and wind as 0..100
+-- (rain, snow and fog are 0..1 on both sides). Everything written to or read from the game goes through these two.
+local WIND_TO_GAME = 3.6   -- m/s -> the game's 0..100 wind scale (km/h-like)
+function D8Weather.ToGame(w)
+    if type(w) ~= 'table' then return w end
+    local o = {}
+    for k, v in pairs(w) do o[k] = v end
+    if type(o.cloud) == 'number' then o.cloud = math.max(0, math.min(100, o.cloud * 100)) end
+    if type(o.wind) == 'number' then o.wind = math.max(0, math.min(100, o.wind * WIND_TO_GAME)) end
+    return o
+end
+function D8Weather.FromGame(w)
+    if type(w) ~= 'table' then return w end
+    local o = {}
+    for k, v in pairs(w) do o[k] = v end
+    if type(o.cloud) == 'number' then o.cloud = o.cloud / 100 end
+    if type(o.wind) == 'number' then o.wind = o.wind / WIND_TO_GAME end
+    return o
+end
+-- GetBiomeWeather in d8-weather's own units
+function D8Weather.ReadBiome(biome)
+    local get = rawget(_G, 'GetBiomeWeather')
+    if not get then return nil end
+    return D8Weather.FromGame(get(biome))
+end
+
 D8Weather.Biomes = {
     'pine_forest',
     'desert',

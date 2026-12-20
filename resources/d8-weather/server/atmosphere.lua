@@ -120,7 +120,7 @@ function WeatherApplyPreset(biomeOrAll, presetName)
             w.spectrum = specMap[b]
         end
 
-        SetBiomeWeather(b, w)
+        SetBiomeWeather(b, D8Weather.ToGame(w))
         WeatherState.biomePresets[b] = key
         WeatherState.biomePrecip[b] = preset.precip or 'none'
 
@@ -134,7 +134,7 @@ function WeatherApplyPreset(biomeOrAll, presetName)
             preset = key,
             precip = WeatherState.biomePrecip[b],
             phenomena = phen,
-            weather = GetBiomeWeather(b) or w,
+            weather = D8Weather.ReadBiome(b) or w,
         })
     end
 
@@ -148,7 +148,7 @@ function WeatherClearOverrides(biomeOrAll)
         ClearBiomeWeather()
         for _, b in ipairs(D8Weather.Biomes) do
             WeatherState.biomePresets[b] = nil
-            WeatherState.biomePrecip[b] = classifyNaturalPrecip(b, GetBiomeWeather(b))
+            WeatherState.biomePrecip[b] = classifyNaturalPrecip(b, D8Weather.ReadBiome(b))
             WeatherState.biomePhenomena[b] = { aurora = false, rainbow = false, mirage = false }
         end
     else
@@ -158,7 +158,7 @@ function WeatherClearOverrides(biomeOrAll)
         end
         ClearBiomeWeather(norm)
         WeatherState.biomePresets[norm] = nil
-        WeatherState.biomePrecip[norm] = classifyNaturalPrecip(norm, GetBiomeWeather(norm))
+        WeatherState.biomePrecip[norm] = classifyNaturalPrecip(norm, D8Weather.ReadBiome(norm))
         WeatherState.biomePhenomena[norm] = { aurora = false, rainbow = false, mirage = false }
     end
 
@@ -215,7 +215,7 @@ local function updateNaturalPhenomena()
     for _, b in ipairs(D8Weather.Biomes) do
         local preset = WeatherState.biomePresets[b]
         if preset ~= 'aurora' and preset ~= 'rainbow' then
-            local w = GetBiomeWeather(b) or {}
+            local w = D8Weather.ReadBiome(b) or {}
             local cur = WeatherState.biomePhenomena[b] or { aurora = false, rainbow = false, mirage = false }
 
             local wantAurora = phcfg.EnableAurora ~= false
@@ -253,7 +253,7 @@ end
 
 function WeatherInitAtmosphere()
     for _, b in ipairs(D8Weather.Biomes) do
-        local w = GetBiomeWeather(b)
+        local w = D8Weather.ReadBiome(b)
         WeatherState.biomePrecip[b] = classifyNaturalPrecip(b, w)
         WeatherState.biomePhenomena[b] = { aurora = false, rainbow = false, mirage = false }
         WeatherState.lastRainState[b] = (w and (w.rain or 0) >= 0.25) or false

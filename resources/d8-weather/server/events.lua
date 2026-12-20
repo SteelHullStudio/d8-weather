@@ -453,7 +453,7 @@ function WeatherInitEvents()
                     if pos then
                         local b = GetBiomeAt(pos.x, pos.z)
                         local precip = WeatherState.biomePrecip[b]
-                        local w = GetBiomeWeather(b)
+                        local w = D8Weather.ReadBiome(b)
                         if precip == 'storm' or (w and (w.rain or 0) >= 0.75 and (w.wind or 0) >= 12.0) then
                             local minD = tcfg.MinDistance or 35.0
                             local maxD = tcfg.MaxDistance or 160.0
