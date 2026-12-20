@@ -113,8 +113,14 @@ D8Weather.Presets = {
     },
     fog = {
         label = 'Dense Fog',
-        weather = { rain = 0.0, snow = 0.0, cloud = 0.70, fog = 0.88, wind = 3.5, temp = 54.0 },
-        atmosphere = { fogDensity = 0.82, fogHeight = 55.0, viewDistance = 95.0, cloudCoverage = 0.70 },
+        weather = { rain = 0.0, snow = 0.0, cloud = 0.65, fog = 0.38, wind = 3.5, temp = 54.0 },
+        atmosphere = {
+            fogDensity = 0.34,
+            fogHeight = 140.0,
+            fogColor = { r = 0.50, g = 0.55, b = 0.60, a = 1.0 },
+            viewDistance = 260.0,
+            cloudCoverage = 0.65,
+        },
         precip = 'none',
         phenomenon = nil,
     },
@@ -166,8 +172,8 @@ D8Weather.Presets = {
     },
     aurora = {
         label = 'Aurora Borealis',
-        weather = { rain = 0.0, snow = 0.0, cloud = 0.10, fog = 0.08, wind = 4.5, temp = 24.0 },
-        atmosphere = { fogDensity = 0.08, fogHeight = 110.0, viewDistance = 720.0, moonGlow = 1.65, cloudCoverage = 0.12 },
+        weather = { rain = 0.0, snow = 0.0, cloud = 0.05, fog = 0.02, wind = 3.5, temp = 24.0 },
+        atmosphere = { fogDensity = 0.02, fogHeight = 140.0, viewDistance = 750.0, moonGlow = 1.45, cloudCoverage = 0.05 },
         precip = 'none',
         phenomenon = 'aurora',
     },
