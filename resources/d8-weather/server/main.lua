@@ -139,6 +139,17 @@ exports('StopWeatherEvent', function(id)
     return WeatherStopEvent(id)
 end)
 
+-- A preset by name, as the admin panel sets it: biome weather, atmosphere and phenomena together (a cutscene or
+-- showcase that wants a real blizzard). biomeOrAll: a biome or 'all'.
+exports('ApplyPreset', function(biomeOrAll, presetName)
+    return WeatherApplyPreset(biomeOrAll, presetName)
+end)
+
+-- Back to the natural weather (what ApplyPreset or the admin panel set is dropped).
+exports('ResetWeather', function(biomeOrAll)
+    return WeatherClearOverrides(biomeOrAll)
+end)
+
 exports('GetActiveEvents', function()
     local list = {}
     local now = GetGameTimer()
