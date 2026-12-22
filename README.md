@@ -1,5 +1,9 @@
 # d8-weather
 
+Weather for 7 Days to Die servers that run [Day8](https://day8.steelhullstudio.nl/): rain, storms, snow, tornadoes and other disasters that every player sees, plus wind turbines.
+
+**More about it:** https://day8.steelhullstudio.nl/resources/r/7-d8-weather-weather-disasters
+
 Standalone, server-authoritative weather, atmosphere, natural disasters, survival exposure, and dynamic wind turbine resource for **7 Days to Die 3.5** on **Day8Core** (`0.7.154+`).
 
 ## Features
