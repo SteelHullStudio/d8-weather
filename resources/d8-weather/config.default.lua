@@ -94,8 +94,14 @@ Config = {
     Events = {
         -- Maximum number of simultaneous active natural disaster events.
         MaxConcurrentEvents = 2,
-        -- Minimum cooldown (seconds) between automatic random events.
+        -- Disasters that come by themselves: set AutoSpawn = true for a kind below. Each kind then gets its
+        -- ChancePerDay, spread over the game hours. Never during a blood moon or with nobody online.
+        -- Quiet time (seconds) after an automatic disaster before the next one may come.
         AutoEventCooldownSec = 900,
+        -- No automatic disasters in the first days of a world (days 1 up to this one).
+        AutoFirstDays = 3,
+        -- Seconds of warning to every player before an automatic disaster (0 = no warning, it starts at once).
+        WarnSeconds = 90,
 
         -- Thunderstorms & Lightning strikes during storms.
         Thunderstorm = {
@@ -118,6 +124,8 @@ Config = {
             Enabled = true,
             -- Enable automatic random tornado spawning (admins can still trigger via /weatherevent tornado).
             AutoSpawn = false,
+            -- Chance per game day while AutoSpawn is on (0.0 .. 1.0).
+            ChancePerDay = 0.1,
             -- Default duration (seconds).
             DurationSec = 150,
             -- Forward travel speed (metres per second).
@@ -145,6 +153,8 @@ Config = {
             Enabled = true,
             -- Enable automatic random earthquakes (admins can still trigger via /weatherevent earthquake).
             AutoSpawn = false,
+            -- Chance per game day while AutoSpawn is on (0.0 .. 1.0).
+            ChancePerDay = 0.08,
             -- Default duration (seconds).
             DurationSec = 40,
             -- Epicentre shake radius in metres.
@@ -165,6 +175,8 @@ Config = {
             Enabled = true,
             -- Automatic spawning disabled by default so peaceful/RP servers are not surprised.
             AutoSpawn = false,
+            -- Chance per game day while AutoSpawn is on (0.0 .. 1.0).
+            ChancePerDay = 0.15,
             -- Default duration (seconds).
             DurationSec = 240,
             -- Dense fog density and reduced view distance during Horde Fog.

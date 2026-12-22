@@ -259,7 +259,7 @@ local function tickTornado(ev, dtSec, now)
     ev.biome = GetBiomeAt(ev.pos.x, ev.pos.z) or ev.biome
 
     if ev.funnelHandle then
-        SetEntityCoords(ev.funnelHandle, ev.pos.x, ev.pos.y + 18.0, ev.pos.z)
+        SetObjectPosition(ev.funnelHandle, vector3(ev.pos.x, ev.pos.y + 18.0, ev.pos.z))
     end
 
     -- Camera shake & roar audio
@@ -424,12 +424,17 @@ function WeatherInitEvents()
                 for id, ev in pairs(WeatherState.activeEvents) do
                     if ev.endsAt and now >= ev.endsAt then
                         expired[#expired + 1] = id
-                    elseif ev.kind == 'tornado' then
-                        tickTornado(ev, dtSec, now)
-                    elseif ev.kind == 'earthquake' then
-                        tickEarthquake(ev, now)
-                    elseif ev.kind == 'horde_fog' then
-                        tickHordeFog(ev, now)
+                    else
+                        -- one failing tick must not stop the loop (and with it every other event and their ends)
+                        local ok, err = true, nil
+                        if ev.kind == 'tornado' then
+                            ok, err = pcall(tickTornado, ev, dtSec, now)
+                        elseif ev.kind == 'earthquake' then
+                            ok, err = pcall(tickEarthquake, ev, now)
+                        elseif ev.kind == 'horde_fog' then
+                            ok, err = pcall(tickHordeFog, ev, now)
+                        end
+                        if not ok then WeatherLog(('%s tick failed: %s'):format(ev.kind, tostring(err))) end
                     end
                 end
                 for _, id in ipairs(expired) do

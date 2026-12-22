@@ -212,6 +212,7 @@ AddEventHandler('onResourceStart', function(resourceName)
     WeatherInitAtmosphere()
     WeatherInitTurbines()
     WeatherInitEvents()
+    WeatherInitAutoDisasters()
     WeatherInitSurvival()
 
     WeatherState.ready = true

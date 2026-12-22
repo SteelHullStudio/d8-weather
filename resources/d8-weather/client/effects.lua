@@ -91,7 +91,7 @@ function ClientEffects.UpdateLocalParticles(pos, precip, underRoof)
             ClientEffects.activeParticleKind = desired
         end
     elseif ClientEffects.activeParticleHandle then
-        SetEntityCoords(ClientEffects.activeParticleHandle, pos.x, pos.y + 3.0, pos.z)
+        SetObjectPosition(ClientEffects.activeParticleHandle, vector3(pos.x, pos.y + 3.0, pos.z))
     end
 end
 
