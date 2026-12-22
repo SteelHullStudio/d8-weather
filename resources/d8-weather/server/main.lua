@@ -70,6 +70,7 @@ function WeatherBuildClientSnapshot()
             hudPosition = (Config.UI and Config.UI.HudPosition) or 'top-center',
             enableOverlays = not (Config.UI and Config.UI.EnableOverlays == false),
             overlayOpacity = (Config.UI and Config.UI.OverlayOpacity) or 0.85,
+            precipitationFps = (Config.UI and Config.UI.PrecipitationFps) or 30,
             maxGustCameraRoll = (Config.UI and Config.UI.MaxGustCameraRoll) or 2.2,
             rainDropletsInVehicles = not (Config.Precipitation and Config.Precipitation.RainDropletsInVehicles == false),
             enableAmbienceAudio = not (Config.Precipitation and Config.Precipitation.EnableAmbienceAudio == false),

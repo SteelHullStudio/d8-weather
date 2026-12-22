@@ -33,6 +33,7 @@
         underRoof: false,
         overlayEnabled: true,
         overlayOpacity: 0.85,
+        fps: 30,   // precipitation frames a second (Config.UI.PrecipitationFps)
         particles: [],
         droplets: [],
     };
@@ -121,6 +122,9 @@
 
     let lastFrame = performance.now();
     function renderFx(now) {
+        // Precipitation is drawn at its own pace (D8Pace); the frames in between change nothing, so nothing is painted.
+        if (fxKind() === 'moving' && fxDrawn && !D8Pace.due(now, lastFrame, state.fps)) { requestAnimationFrame(renderFx); return; }
+        fxDrawn = true;
         const dt = Math.min(0.05, (now - lastFrame) / 1000);
         lastFrame = now;
 
@@ -181,6 +185,7 @@
                 if (pCount > 0) {
                     ensureParticlePool(pCount);
                     const windPush = (state.windSpeed || 4) * 14;
+                    const streak = D8Pace.streak(state.fps);
                     for (const p of state.particles) {
                         if (state.precip === 'sandstorm') {
                             p.x += (280 + windPush) * p.speed * dt;
@@ -202,7 +207,7 @@
                             ctx.lineWidth = 1;
                             ctx.beginPath();
                             ctx.moveTo(p.x, p.y);
-                            ctx.lineTo(p.x - 4, p.y - 16);
+                            ctx.lineTo(p.x - 4 * streak, p.y - 16 * streak);
                             ctx.stroke();
                         } else if (state.precip === 'sandstorm') {
                             ctx.fillStyle = `rgba(214, 174, 118, ${0.32 * alphaScale})`;
@@ -228,7 +233,7 @@
     // The canvas is drawn only while something is on it. Rain, snow and the other precipitation move, so they are drawn
     // every animation frame; a rainbow alone stands still and is drawn once; with nothing to show the canvas is cleared
     // once and taken out of the page (display none), so the page does not repaint at all until weather comes back.
-    let fxRunning = false;
+    let fxRunning = false, fxDrawn = false;
     const MOVING = ['rain', 'storm', 'acid', 'snow', 'blizzard', 'hail', 'sandstorm', 'ashfall'];
     function fxKind() {
         if (!state.overlayEnabled) return 'none';
@@ -249,6 +254,7 @@
         canvas.style.display = '';
         if (fxRunning) return;
         fxRunning = true;
+        fxDrawn = false;   // the first frame after a start is drawn at once
         lastFrame = performance.now();
         requestAnimationFrame(renderFx);
     }
@@ -302,6 +308,7 @@
         state.underRoof = !!msg.underRoof;
         state.overlayEnabled = ui.enableOverlays !== false;
         state.overlayOpacity = typeof ui.overlayOpacity === 'number' ? ui.overlayOpacity : 0.85;
+        state.fps = D8Pace.fps(ui.precipitationFps);
 
         updateVignette();
         wakeFx();

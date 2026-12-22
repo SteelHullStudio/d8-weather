@@ -1,7 +1,7 @@
 -- d8-weather: standalone weather, atmosphere, natural disasters, survival exposure & wind turbines
 -- for 7 Days to Die 3.5 on Day8Core (0.7.154+).
 name 'd8-weather'
-version '0.1.7'
+version '0.1.8'
 author 'Steel Hull Studio'
 description 'Server-authoritative weather, atmosphere, natural disasters, survival exposure and dynamic wind turbines for 7 Days to Die 3.5'
 min_core_version '0.7.154'
@@ -13,6 +13,7 @@ ui_page 'html/index.html'
 files {
     'html/index.html',
     'html/style.css',
+    'html/pace.js',
     'html/app.js',
 }
 

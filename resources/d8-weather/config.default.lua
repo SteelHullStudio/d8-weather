@@ -294,6 +294,9 @@ Config = {
         EnableOverlays = true,
         -- Master overlay opacity scale (0.0 .. 1.0).
         OverlayOpacity = 0.85,
+        -- Frames a second for falling rain, snow, hail, sand and ash on the screen overlay (15 .. 60). 30 costs half
+        -- the CPU of 60; things fall exactly as fast either way.
+        PrecipitationFps = 30,
         -- Maximum camera roll (degrees) in heavy wind gusts.
         MaxGustCameraRoll = 2.2,
         -- Number of forecast slots shown in /weatherforecast and the admin panel.
