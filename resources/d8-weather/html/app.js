@@ -61,7 +61,7 @@
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
     }
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', () => { resizeCanvas(); wakeFx(); });   // a new size clears the canvas: draw again
     resizeCanvas();
 
     function ensureParticlePool(count) {
@@ -221,9 +221,38 @@
             }
         }
 
+        if (fxKind() === 'moving') requestAnimationFrame(renderFx);
+        else fxRunning = false;   // nothing moves: the last frame stays as it is (a rainbow), or wakeFx hides the canvas
+    }
+
+    // The canvas is drawn only while something is on it. Rain, snow and the other precipitation move, so they are drawn
+    // every animation frame; a rainbow alone stands still and is drawn once; with nothing to show the canvas is cleared
+    // once and taken out of the page (display none), so the page does not repaint at all until weather comes back.
+    let fxRunning = false;
+    const MOVING = ['rain', 'storm', 'acid', 'snow', 'blizzard', 'hail', 'sandstorm', 'ashfall'];
+    function fxKind() {
+        if (!state.overlayEnabled) return 'none';
+        const alphaScale = state.overlayOpacity * (state.underRoof ? 0.2 : 1.0);
+        if (alphaScale > 0.05 && MOVING.includes(state.precip)) return 'moving';
+        if (state.phenomena && state.phenomena.rainbow && !state.underRoof) return 'still';
+        return 'none';
+    }
+    function wakeFx() {
+        if (fxKind() === 'none') {
+            if (state.overlayEnabled) state.droplets.length = 0;   // as the drawing loop did on a frame without rain
+            if (canvas.style.display !== 'none') {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                canvas.style.display = 'none';
+            }
+            return;
+        }
+        canvas.style.display = '';
+        if (fxRunning) return;
+        fxRunning = true;
+        lastFrame = performance.now();
         requestAnimationFrame(renderFx);
     }
-    requestAnimationFrame(renderFx);
+    wakeFx();
 
     function triggerFlash() {
         flashEl.classList.add('active');
@@ -275,6 +304,7 @@
         state.overlayOpacity = typeof ui.overlayOpacity === 'number' ? ui.overlayOpacity : 0.85;
 
         updateVignette();
+        wakeFx();
 
         if (ui.showHudBadge === false) {
             hudEl.classList.add('hidden');
