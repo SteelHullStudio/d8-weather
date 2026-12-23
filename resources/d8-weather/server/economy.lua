@@ -138,13 +138,18 @@ function WeatherInitEconomy()
         local added = 0
         for _, entry in ipairs(econ.LootGroups) do
             local prob = entry.prob or 0.07
-            local ok, err = EditLootGroup(entry.group, {
+            -- A config.lua from before 0.1.10: garages were called groupGarageStorage there (the game has no such group), and
+            -- groupGarage gives everything in it, so without force_prob every box would hold every part.
+            local group, force = entry.group, entry.force_prob
+            if group == 'groupGarageStorage' then group = 'groupGarage' end
+            if group == 'groupGarage' and force == nil then force = true end
+            local ok, err = EditLootGroup(group, {
                 items = {
-                    { item = D8Weather.Items.TurbineBlades, count = '1', prob = prob, force_prob = entry.force_prob },
-                    { item = D8Weather.Items.TurbineMast, count = '1', prob = prob, force_prob = entry.force_prob },
-                    { item = D8Weather.Mods.LinerT1, count = '1', prob = prob, force_prob = entry.force_prob },
-                    { item = D8Weather.Mods.LinerT2, count = '1', prob = prob * 0.5, force_prob = entry.force_prob },
-                    { item = D8Weather.Mods.LinerT3, count = '1', prob = prob * 0.2, force_prob = entry.force_prob },
+                    { item = D8Weather.Items.TurbineBlades, count = '1', prob = prob, force_prob = force },
+                    { item = D8Weather.Items.TurbineMast, count = '1', prob = prob, force_prob = force },
+                    { item = D8Weather.Mods.LinerT1, count = '1', prob = prob, force_prob = force },
+                    { item = D8Weather.Mods.LinerT2, count = '1', prob = prob * 0.5, force_prob = force },
+                    { item = D8Weather.Mods.LinerT3, count = '1', prob = prob * 0.2, force_prob = force },
                 },
             })
             if ok then

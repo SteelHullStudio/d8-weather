@@ -13,6 +13,19 @@ env.AddEventHandler = function(_, fn) if type(fn) == 'function' then pcall(fn, '
 env.CreateThread = function(fn) fn() end
 run('resources/d8-weather/server/economy.lua')
 for name, fn in pairs(env) do if type(fn) == 'function' and tostring(name):lower():find('econom') then pcall(fn) end end
+local function groups(list)
+    edits = {}
+    if list then env.Config.Economy.LootGroups = list end
+    for name, fn in pairs(env) do if type(fn) == 'function' and tostring(name):lower():find('econom') then pcall(fn) end end
+end
+for _, old in ipairs({ { group = 'groupGarageStorage', prob = 0.07 }, { group = 'groupGarage', prob = 0.07 } }) do
+    local keep = env.Config.Economy.LootGroups
+    groups({ old, { group = 'groupAutomotive', prob = 0.06 } })
+    local g = edits.groupGarage
+    check(g and #g == 5 and g[1].force_prob == true and g[1].prob == 0.07 and not edits.groupGarageStorage and edits.groupAutomotive and edits.groupAutomotive[1].force_prob == nil,
+        'a config.lua from before 0.1.10 with ' .. old.group .. ': garages have some of the parts')
+    groups(keep)
+end
 local garage = edits.groupGarage
 check(garage and #garage == 5, 'the garage group gets the five parts')
 for _, item in ipairs(garage or {}) do check(item.force_prob == true and item.prob > 0 and item.prob < 0.5, item.item .. ' is not in every garage box') end
