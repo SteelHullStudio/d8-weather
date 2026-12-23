@@ -283,7 +283,7 @@ Config = {
         -- Loot groups where insulated liners & turbine parts may appear.
         LootGroups = {
             { group = 'groupWorkingStiffs01', prob = 0.08 },
-            { group = 'groupGarageStorage', prob = 0.07 },
+            { group = 'groupGarage', prob = 0.07 },
             { group = 'groupAutomotive', prob = 0.06 },
         },
         -- Trader item groups where liners & turbine parts may appear.
