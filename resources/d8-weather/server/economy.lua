@@ -140,11 +140,11 @@ function WeatherInitEconomy()
             local prob = entry.prob or 0.07
             local ok, err = EditLootGroup(entry.group, {
                 items = {
-                    { item = D8Weather.Items.TurbineBlades, count = '1', prob = prob },
-                    { item = D8Weather.Items.TurbineMast, count = '1', prob = prob },
-                    { item = D8Weather.Mods.LinerT1, count = '1', prob = prob },
-                    { item = D8Weather.Mods.LinerT2, count = '1', prob = prob * 0.5 },
-                    { item = D8Weather.Mods.LinerT3, count = '1', prob = prob * 0.2 },
+                    { item = D8Weather.Items.TurbineBlades, count = '1', prob = prob, force_prob = entry.force_prob },
+                    { item = D8Weather.Items.TurbineMast, count = '1', prob = prob, force_prob = entry.force_prob },
+                    { item = D8Weather.Mods.LinerT1, count = '1', prob = prob, force_prob = entry.force_prob },
+                    { item = D8Weather.Mods.LinerT2, count = '1', prob = prob * 0.5, force_prob = entry.force_prob },
+                    { item = D8Weather.Mods.LinerT3, count = '1', prob = prob * 0.2, force_prob = entry.force_prob },
                 },
             })
             if ok then

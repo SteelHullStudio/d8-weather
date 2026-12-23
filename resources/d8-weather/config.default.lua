@@ -281,9 +281,11 @@ Config = {
         EnableLoot = true,
         EnableTraders = true,
         -- Loot groups where insulated liners & turbine parts may appear.
+        -- A group that gives everything in it (count="all" in the game's loot.xml, as groupGarage) needs force_prob = true:
+        -- then prob is the chance per box; without it the parts are in every box.
         LootGroups = {
             { group = 'groupWorkingStiffs01', prob = 0.08 },
-            { group = 'groupGarage', prob = 0.07 },
+            { group = 'groupGarage', prob = 0.07, force_prob = true },
             { group = 'groupAutomotive', prob = 0.06 },
         },
         -- Trader item groups where liners & turbine parts may appear.
