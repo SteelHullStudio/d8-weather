@@ -117,7 +117,6 @@ D8Weather.Presets = {
         atmosphere = {
             fogDensity = 0.34,
             fogColor = { r = 0.50, g = 0.55, b = 0.60, a = 1.0 },
-            viewDistance = 260.0,
             cloudCoverage = 0.65,
         },
         precip = 'none',
