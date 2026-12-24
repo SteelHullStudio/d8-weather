@@ -113,19 +113,26 @@ Config = {
     },
 
     Warmth = {
-        -- No snow round fires near the player: bare ground within half the radius, a wet edge (needs Day8Core 0.7.239+).
+        -- No snow round fires near the player: bare ground within half the radius, a wet edge (Day8Core 0.7.239+;
+        -- campfires and forges only while they burn from 0.7.240, before that also when they are out).
         Enabled = true,
-        -- Metres round the player to look for fires, and at most this many.
+        -- Metres round the player to look for fires, at most this many, a look every this many seconds.
         Reach = 80,
         Max = 64,
+        EverySeconds = 5,
         -- 0..1: 1 = bare ground in the middle.
         Strength = 1.0,
-        -- Block name (blocks.xml) = radius in metres. A campfire counts also when it is out.
+        -- Always warm: block name (blocks.xml) = radius in metres.
         Blocks = {
-            campfire = 3.0, burningBarrel = 3.0, burningBarrelPlayer = 3.0, forge = 3.5, cntWoodBurningStove = 2.0,
-            wallTorchLight = 1.5, wallTorchLightPlayer = 1.5, torchWallHolder = 1.5,
+            burningBarrel = 3.0, burningBarrelPlayer = 3.0, cntWoodBurningStove = 2.0,
+            wallTorchLight = 1.2, wallTorchLightPlayer = 1.2, torchWallHolder = 1.2,
             emberPileFireplaceLogsLightPOI = 2.0, emberPileLightPOI1 = 2.0, emberPileLightPOI2 = 2.0,
         },
+        -- Your own blocks on top of those (name = radius), e.g. from another mod.
+        ExtraBlocks = {},
+        -- Warm only while they burn: workstation name = radius; any other burning workstation gets WorkstationRadius.
+        Workstations = { campfire = 3.0, forge = 3.5 },
+        WorkstationRadius = 2.0,
     },
 
     -- =========================================================================

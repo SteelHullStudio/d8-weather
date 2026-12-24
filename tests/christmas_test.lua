@@ -101,12 +101,26 @@ check(W.WinterSettings({ StepVolume = 5, Breath = false }).StepVolume == 1 and n
 
 -- warmth
 local wset = W.WarmthSettings(nil)
-check(wset.Enabled and wset.Reach == 80 and wset.Blocks.campfire == 3 and wset.Blocks.forge == 3.5, 'warmth defaults without a Warmth table')
-check(W.WarmthSettings({ Blocks = { myFire = 99 } }).Blocks.myFire == 20 and W.WarmthSettings({ Blocks = { myFire = 4 } }).Blocks.campfire == nil,
+check(wset.Enabled and wset.Reach == 80 and wset.Blocks.burningBarrel == 3 and wset.Workstations.forge == 3.5 and wset.Every == 5,
+    'warmth defaults without a Warmth table')
+check(W.WarmthSettings({ Blocks = { myFire = 99 } }).Blocks.myFire == 20 and W.WarmthSettings({ Blocks = { myFire = 4 } }).Blocks.burningBarrel == nil,
     'warmth: own blocks replace the list, radius at most 20 m')
-local spots = W.WarmSpots({ { name = 'campfire', x = 10, y = 60, z = -5 }, { name = 'other', x = 0, y = 0, z = 0 } }, wset)
-check(#spots == 1 and spots[1].x == 10.5 and spots[1].z == -4.5 and spots[1].radius == 3, 'warmth: the middle of a fire block, unknown names left out')
-check(W.WarmKey(spots) == W.WarmKey(W.WarmSpots({ { name = 'campfire', x = 10, y = 60, z = -5 } }, wset)) and W.WarmKey({}) == '', 'warmth: the same fires, the same key')
+check(W.WarmthSettings({ ExtraBlocks = { myFire = 4 } }).Blocks.burningBarrel == 3 and W.WarmthSettings({ ExtraBlocks = { myFire = 4 } }).Blocks.myFire == 4,
+    'warmth: extra blocks are added to the list')
+local n1, n2 = W.WarmNames(wset, true), W.WarmNames(wset, false)
+local function has(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
+check(not has(n1, 'campfire') and has(n2, 'campfire') and has(n1, 'burningBarrel'),
+    'warmth: campfires are looked for by name only when this Day8 cannot tell which burn')
+local spots = W.WarmSpots({ { name = 'burningBarrel', x = 10, y = 60, z = -5, distance = 9 }, { name = 'other', x = 0, y = 0, z = 0, distance = 1 } },
+    { { name = 'campfire', x = 2, y = 60, z = 2, distance = 3 }, { name = 'chemistryStation', x = 4, y = 60, z = 4, distance = 12 } }, wset)
+check(#spots == 3 and spots[1].radius == 3 and spots[1].x == 2.5 and spots[2].x == 10.5 and spots[3].radius == 2,
+    'warmth: barrels and burning workstations together, nearest first, the radius per kind, unknown names left out')
+check(W.WarmKey(spots) == W.WarmKey(W.WarmSpots({ { name = 'burningBarrel', x = 10, y = 60, z = -5, distance = 9 } },
+    { { name = 'campfire', x = 2, y = 60, z = 2, distance = 3 }, { name = 'chemistryStation', x = 4, y = 60, z = 4, distance = 12 } }, wset)) and W.WarmKey({}) == '',
+    'warmth: the same fires, the same key (nothing sent again)')
+local few = W.WarmthSettings({ Max = 1 })
+check(#W.WarmSpots({}, { { name = 'campfire', x = 0, y = 0, z = 0, distance = 2 }, { name = 'forge', x = 1, y = 0, z = 1, distance = 1 } }, few) == 1,
+    'warmth: at most Max spots, the nearest')
 
 print(('christmas: %d checks, %d failed'):format(n, failed))
 os.exit(failed == 0 and 0 or 1)

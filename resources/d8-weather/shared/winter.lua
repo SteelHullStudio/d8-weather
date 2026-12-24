@@ -53,33 +53,61 @@ function D8Weather.StepDue(walker, x, y, z, stepLength)
 end
 
 --- Warmth settings with every field filled in (Config.Warmth may be missing in an old config.lua).
+--- Blocks: name = radius, always warm (burning barrels, torches, embers). Workstations: name = radius, warm only while
+--- they burn (campfire, forge); any other burning workstation gets WorkstationRadius. ExtraBlocks are added to Blocks.
 function D8Weather.WarmthSettings(cfg)
     cfg = type(cfg) == 'table' and cfg or {}
-    local blocks = {}
-    local src = type(cfg.Blocks) == 'table' and cfg.Blocks or {
-        campfire = 3.0, burningBarrel = 3.0, burningBarrelPlayer = 3.0, forge = 3.5, cntWoodBurningStove = 2.0,
-        wallTorchLight = 1.5, wallTorchLightPlayer = 1.5, torchWallHolder = 1.5,
-        emberPileFireplaceLogsLightPOI = 2.0, emberPileLightPOI1 = 2.0, emberPileLightPOI2 = 2.0,
-    }
-    for name, r in pairs(src) do
-        if type(name) == 'string' and tonumber(r) then blocks[name] = math.max(0.5, math.min(20, tonumber(r))) end
+    local function radii(src, into)
+        for name, r in pairs(src) do
+            if type(name) == 'string' and tonumber(r) then into[name] = math.max(0.5, math.min(20, tonumber(r))) end
+        end
+        return into
     end
+    local blocks = radii(type(cfg.Blocks) == 'table' and cfg.Blocks or {
+        burningBarrel = 3.0, burningBarrelPlayer = 3.0, cntWoodBurningStove = 2.0,
+        wallTorchLight = 1.2, wallTorchLightPlayer = 1.2, torchWallHolder = 1.2,
+        emberPileFireplaceLogsLightPOI = 2.0, emberPileLightPOI1 = 2.0, emberPileLightPOI2 = 2.0,
+    }, {})
+    radii(type(cfg.ExtraBlocks) == 'table' and cfg.ExtraBlocks or {}, blocks)
+    local stations = radii(type(cfg.Workstations) == 'table' and cfg.Workstations or { campfire = 3.0, forge = 3.5 }, {})
     return {
         Enabled = cfg.Enabled ~= false,
         Reach = math.max(10, math.min(200, tonumber(cfg.Reach) or 80)),
         Strength = math.max(0, math.min(1, tonumber(cfg.Strength) or 1)),
         Max = math.max(1, math.min(128, math.floor(tonumber(cfg.Max) or 64))),
+        Every = math.max(1, math.min(60, tonumber(cfg.EverySeconds) or 5)),
+        WorkstationRadius = math.max(0.5, math.min(20, tonumber(cfg.WorkstationRadius) or 2.0)),
         Blocks = blocks,
+        Workstations = stations,
     }
 end
 
---- The warm places for SetSnowWarmSpots from GetBlocksNamed's list (nearest first): the middle of each block, its radius.
-function D8Weather.WarmSpots(list, set)
+--- The names to look for with GetBlocksNamed: the always-warm blocks, plus the workstations when this Day8 cannot say
+--- which of them burn (no GetBurningBlocks).
+function D8Weather.WarmNames(set, canTellBurning)
+    local names = {}
+    for name in pairs(set.Blocks) do names[#names + 1] = name end
+    if not canTellBurning then for name in pairs(set.Workstations) do names[#names + 1] = name end end
+    table.sort(names)
+    return names
+end
+
+--- The warm places for SetSnowWarmSpots from the always-warm blocks (GetBlocksNamed) and the burning workstations
+--- (GetBurningBlocks), nearest first, at most set.Max: the middle of each block, its radius.
+function D8Weather.WarmSpots(blocks, burning, set)
+    local all = {}
+    for _, b in ipairs(blocks or {}) do
+        local r = set.Blocks[b.name] or set.Workstations[b.name]
+        if r then all[#all + 1] = { b = b, r = r } end
+    end
+    for _, b in ipairs(burning or {}) do
+        all[#all + 1] = { b = b, r = set.Workstations[b.name] or set.WorkstationRadius }
+    end
+    table.sort(all, function(p, q) return (p.b.distance or 0) < (q.b.distance or 0) end)
     local spots = {}
-    for i = 1, math.min(#list, set.Max) do
-        local b = list[i]
-        local r = set.Blocks[b.name]
-        if r then spots[#spots + 1] = { x = b.x + 0.5, y = b.y + 0.3, z = b.z + 0.5, radius = r, strength = set.Strength } end
+    for i = 1, math.min(#all, set.Max) do
+        local b, r = all[i].b, all[i].r
+        spots[i] = { x = b.x + 0.5, y = b.y + 0.3, z = b.z + 0.5, radius = r, strength = set.Strength }
     end
     return spots
 end
