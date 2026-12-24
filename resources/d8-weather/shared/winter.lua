@@ -12,6 +12,17 @@ function D8Weather.SnowWave(heavy, phase, t)
     return heavy * math.max(0.12, math.min(1, w))
 end
 
+--- The temperature (°F) of every biome during a white Christmas: opts.temp, else Config.SnowCover.ChristmasTempF
+--- (default 28 °F, -2 °C); false in either keeps each biome's own temperature.
+function D8Weather.ChristmasTemp(cfg, asked)
+    if asked == false then return nil end
+    if tonumber(asked) then return math.max(-40, math.min(60, tonumber(asked))) end
+    local v = nil
+    if type(cfg) == 'table' then v = cfg.ChristmasTempF end
+    if v == false then return nil end
+    return math.max(-40, math.min(60, tonumber(v) or 28))
+end
+
 --- Winter settings with every field filled in (Config.Winter may be missing in an old config.lua).
 function D8Weather.WinterSettings(cfg)
     cfg = type(cfg) == 'table' and cfg or {}

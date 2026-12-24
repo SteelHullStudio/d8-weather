@@ -20,7 +20,7 @@ for _ = 1, 30 do W.SnowCoverStep(st, set, { snow = 0.5, temp = 20 }, 60, 0) end
 check(near(st.fallen, 1), 'never more than 1')
 v = W.SnowCoverStep(st, set, { snow = 0, temp = 20 }, 600, 0)
 check(near(v, 1), 'cold and dry: it stays')
-v = W.SnowCoverStep(st, set, { snow = 0, temp = 44 }, 60, 0)
+v = W.SnowCoverStep(st, set, { snow = 0, temp = 42 }, 60, 0)
 check(near(v, 1 - 1 / 25), 'ten degrees above melting: gone in MeltMinutes')
 v = W.SnowCoverStep(st, set, { snow = 0, temp = 94 }, 60, 0)
 check(near(v, 1 - 1 / 25 - 3 / 25), 'the warmer the faster (at most three times)')

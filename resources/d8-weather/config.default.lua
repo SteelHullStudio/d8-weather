@@ -87,8 +87,12 @@ Config = {
         GrowMinutes = 10,
         -- Minutes to melt away all of it just above freezing (faster the warmer it is).
         MeltMinutes = 25,
-        -- Warmer than this (°F) the snow melts.
-        MeltAboveF = 34,
+        -- Warmer than this (°F) the snow melts (32 °F = 0 °C), in MeltMinutes; not in the snow biome, a fixed winter or
+        -- a white Christmas.
+        MeltAboveF = 32,
+        -- The temperature (°F) in every biome during a white Christmas, shown and felt: snow at 27 °C looks wrong.
+        -- 28 °F = -2 °C, cold enough for snow, mild enough not to freeze in ordinary clothes. false = each biome keeps its own.
+        ChristmasTempF = 28,
         -- Ice glints in the sun and under lamps (0.0 none .. 2.0 much).
         Sparkle = 1.0,
         -- Footprints and tyre tracks near the player that fill up again.

@@ -38,8 +38,10 @@ check(math.abs(W.SnowWave(0.6, 1.7, 100) - W.SnowWave(0.6, 3.4, 100)) > 0.01, 'w
 -- white Christmas
 check(WeatherWhiteChristmas(true, { heavy = 0.8 }) == true, 'WhiteChristmas(true) returns true')
 check(#writes == 3, 'snowfall in every biome')
-local all = true for _, x in ipairs(writes) do if x.w.temp ~= nil or x.w.rain ~= 0 or not (x.w.snow > 0) then all = false end end
-check(all, 'snow, no rain, the temperature left alone')
+local all = true for _, x in ipairs(writes) do if x.w.rain ~= 0 or not (x.w.snow > 0) then all = false end end
+check(all, 'snow, no rain')
+local winter = true for _, x in ipairs(writes) do if x.w.temp ~= 28 then winter = false end end
+check(winter, 'a winter temperature in every biome (28 °F by default)')
 check(WeatherState.whiteChristmas.on and WeatherState.whiteChristmas.amount == 1, 'and snow on the ground everywhere')
 local n0 = #writes
 WeatherWhiteChristmas(true, { heavy = 0.8 })
@@ -76,6 +78,16 @@ check(WeatherChristmas.aurora == nil and refreshed == 2, 'Aurora: off when its r
 dofile(R .. 'shared/snowcover.lua')
 local set = W.SnowCoverSettings(nil)
 check(math.abs(W.SnowCoverFloor(set, 'desert', nil, { amount = 0.4 }) - 0.4) < 1e-9, 'a set snow cover is a floor everywhere')
+
+-- temperature
+check(W.ChristmasTemp(nil, nil) == 28 and W.ChristmasTemp({ ChristmasTempF = 20 }, nil) == 20 and W.ChristmasTemp({ ChristmasTempF = 20 }, 10) == 10,
+    'christmas temperature: default, config, asked')
+check(W.ChristmasTemp({ ChristmasTempF = false }, nil) == nil and W.ChristmasTemp(nil, false) == nil, 'christmas temperature: false keeps each biome its own')
+writes = {}
+WeatherWhiteChristmas(true, { temp = false })
+local own = true for _, x in ipairs(writes) do if x.w.temp ~= nil then own = false end end
+check(own and #writes == 3, 'WhiteChristmas { temp = false }: the biomes keep their temperature')
+WeatherWhiteChristmas(false)
 
 -- steps
 local wk = {}

@@ -45,15 +45,16 @@ local function snowTick()
     for b, phase in pairs(s.biomes) do
         local snow = D8Weather.SnowWave(s.heavy, phase, t)
         -- Only a real change goes out: every write reaches every player. No rain while it snows, clouds that fit the
-        -- snow; the temperature is left alone (nobody freezes in the desert).
+        -- snow, and a winter temperature (Config.SnowCover.ChristmasTempF; nil leaves the biome's own), so what the
+        -- player sees and feels fits the snow.
         if not s.sent[b] or math.abs(s.sent[b] - snow) >= 0.04 then
             s.sent[b] = snow
-            SetBiomeWeather(b, D8Weather.ToGame({ snow = snow, rain = 0, cloud = 0.45 + 0.5 * snow }))
+            SetBiomeWeather(b, D8Weather.ToGame({ snow = snow, rain = 0, cloud = 0.45 + 0.5 * snow, temp = s.temp }))
         end
     end
 end
 
---- WhiteChristmas(true, { biomes = nil (all), heavy = 0.6, amount = 1, melt = 120, owner = 'd8-christmas' }):
+--- WhiteChristmas(true, { biomes = nil (all), heavy = 0.6, amount = 1, melt = 120, temp = °F, owner = 'd8-christmas' }):
 --- snowfall in waves in those biomes and snow on the ground everywhere. WhiteChristmas(false): all back as it was.
 --- Safe to call twice.
 function WeatherWhiteChristmas(on, opts)
@@ -66,9 +67,10 @@ function WeatherWhiteChristmas(on, opts)
         WeatherChristmas.snow = {
             owner = ownerOf(opts), biomes = biomes,
             heavy = math.max(0, math.min(1, tonumber(opts.heavy) or 0.6)),
+            temp = D8Weather.ChristmasTemp(Config.SnowCover, opts.temp),
             startedAt = old and old.startedAt or GetGameTimer(),
         }
-        if old and old.heavy == WeatherChristmas.snow.heavy then WeatherChristmas.snow.sent = old.sent end
+        if old and old.heavy == WeatherChristmas.snow.heavy and old.temp == WeatherChristmas.snow.temp then WeatherChristmas.snow.sent = old.sent end
         WeatherState.whiteChristmas = { on = true, amount = math.max(0, math.min(1, tonumber(opts.amount) or 1)), melt = melt }
         snowTick()
     else

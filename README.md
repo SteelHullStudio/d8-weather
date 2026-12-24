@@ -77,9 +77,9 @@ exports['d8-weather']:StopWeatherEvent(ev and ev.id or 'all')
 local active = exports['d8-weather']:GetActiveEvents()
 local turbines = exports['d8-weather']:GetWindTurbines()
 local mode = exports['d8-weather']:GetPowerIntegrationMode() -- 'day8' | 'vanilla' | 'off'
--- A white Christmas: snowfall in waves in every biome (no rain, the temperature left alone, so nobody freezes) and snow
+-- A white Christmas: snowfall in waves in every biome (no rain, a winter temperature: Config.SnowCover.ChristmasTempF, 28 °F by default; temp = false keeps each biome's own) and snow
 -- on the ground everywhere. false puts everything back; safe to call twice; undone by itself when `owner` stops.
-exports['d8-weather']:WhiteChristmas(true, { biomes = nil, heavy = 0.6, amount = 1, melt = 120, owner = 'd8-christmas' })
+exports['d8-weather']:WhiteChristmas(true, { biomes = nil, heavy = 0.6, amount = 1, melt = 120, temp = nil, owner = 'd8-christmas' })
 exports['d8-weather']:SetSnowCover(0.8, { melt = 60, owner = 'my-event' })  -- at least this much snow on the ground; 0 = off
 exports['d8-weather']:Aurora(true, { owner = 'd8-christmas' })              -- northern lights in every biome at night; false = off
 exports['d8-weather']:SetWhiteChristmas(true, { amount = 1, melt = 120 })  -- only the snow on the ground, no snowfall
