@@ -1,0 +1,23 @@
+{
+  "$schema": "https://day8.steelhullstudio.nl/schemas/day8-resource.schema.json",
+  "page": 7,
+  "name": "d8-weather (Weather & Disasters)",
+  "summary": "Server-authoritative weather, atmosphere, natural disasters, survival exposure and dynamic wind turbines.",
+  "category": "world",
+  "kind": "resource",
+  "tags": [
+    "weather",
+    "storm",
+    "disasters",
+    "wind",
+    "survival"
+  ],
+  "version": "release",
+  "game_version": "3.5",
+  "description": "README.md",
+  "pictures": [],
+  "links": {
+    "curseforge": "https://www.curseforge.com/sdtd/mods/day8-weather",
+    "github": "https://github.com/SteelHullStudio/d8-weather"
+  }
+}
