@@ -69,6 +69,7 @@ function WeatherBuildClientSnapshot()
         whiteChristmas = WeatherState.whiteChristmas,
         snowFloor = WeatherChristmas and WeatherChristmas.cover or nil,
         winter = D8Weather.WinterSettings(Config.Winter),
+        warmth = Config.Warmth,
         ui = {
             showHudBadge = not (Config.UI and Config.UI.ShowHudBadge == false),
             hudPosition = (Config.UI and Config.UI.HudPosition) or 'top-center',

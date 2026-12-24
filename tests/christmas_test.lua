@@ -99,5 +99,14 @@ local ws = W.WinterSettings(nil)
 check(ws.Breath and ws.SnowSteps and ws.BreathBelowF == 40 and ws.StepVolume == 0.55, 'winter defaults without a Winter table')
 check(W.WinterSettings({ StepVolume = 5, Breath = false }).StepVolume == 1 and not W.WinterSettings({ Breath = false }).Breath, 'winter: clamped, can be switched off')
 
+-- warmth
+local wset = W.WarmthSettings(nil)
+check(wset.Enabled and wset.Reach == 80 and wset.Blocks.campfire == 3 and wset.Blocks.forge == 3.5, 'warmth defaults without a Warmth table')
+check(W.WarmthSettings({ Blocks = { myFire = 99 } }).Blocks.myFire == 20 and W.WarmthSettings({ Blocks = { myFire = 4 } }).Blocks.campfire == nil,
+    'warmth: own blocks replace the list, radius at most 20 m')
+local spots = W.WarmSpots({ { name = 'campfire', x = 10, y = 60, z = -5 }, { name = 'other', x = 0, y = 0, z = 0 } }, wset)
+check(#spots == 1 and spots[1].x == 10.5 and spots[1].z == -4.5 and spots[1].radius == 3, 'warmth: the middle of a fire block, unknown names left out')
+check(W.WarmKey(spots) == W.WarmKey(W.WarmSpots({ { name = 'campfire', x = 10, y = 60, z = -5 } }, wset)) and W.WarmKey({}) == '', 'warmth: the same fires, the same key')
+
 print(('christmas: %d checks, %d failed'):format(n, failed))
 os.exit(failed == 0 and 0 or 1)

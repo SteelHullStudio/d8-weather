@@ -10,7 +10,7 @@ Standalone, server-authoritative weather, atmosphere, natural disasters, surviva
 
 - **Atmosphere & Environment (A31):** Server-synced volumetric/local fog density and height, indoor fog reduction under roofs (`IsUnderRoof` / `GetSkyExposure`), sun/moon glow, view distance, cloud coverage, and per-biome spectrum overrides.
 - **Precipitation & Sky Phenomena:** Rain (with screen droplets even inside vehicles), thunderstorms, snow/blizzard, hail, toxic/acid rain, ashfall/soot, desert sandstorms, aurora borealis at night in snow/forest biomes, post-rain rainbows, and desert heat mirage.
-- **Snow & Winter:** snow on the ground that grows with snowfall and melts after it (`Config.SnowCover`), footprints and tyre tracks, big slow flakes that stay outside, breath in the cold on players nearby and soft crunching steps in snow (`Config.Winter`), and a white Christmas with snowfall in waves for event resources.
+- **Snow & Winter:** snow on the ground that grows with snowfall and melts after it (`Config.SnowCover`), footprints and tyre tracks, big slow flakes that stay outside, breath in the cold on players nearby and soft crunching steps in snow (`Config.Winter`), bare ground round fires (`Config.Warmth`), and a white Christmas with snowfall in waves for event resources.
 - **Natural Disasters & Dynamic Events:**
   - **Thunderstorms & Lightning:** Synced sky flash, speed-of-sound delayed positional thunder, optional protection-aware damage/fire.
   - **Tornadoes:** Server-synced moving vortex path across biomes, suction/swirl pull on players and vehicles (`ApplyForceToEntity`), camera shake, roaring 3D audio, and optional protection-aware block damage.

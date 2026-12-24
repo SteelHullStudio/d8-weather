@@ -51,3 +51,42 @@ function D8Weather.StepDue(walker, x, y, z, stepLength)
     walker.x, walker.y, walker.z = x, y, z
     return true
 end
+
+--- Warmth settings with every field filled in (Config.Warmth may be missing in an old config.lua).
+function D8Weather.WarmthSettings(cfg)
+    cfg = type(cfg) == 'table' and cfg or {}
+    local blocks = {}
+    local src = type(cfg.Blocks) == 'table' and cfg.Blocks or {
+        campfire = 3.0, burningBarrel = 3.0, burningBarrelPlayer = 3.0, forge = 3.5, cntWoodBurningStove = 2.0,
+        wallTorchLight = 1.5, wallTorchLightPlayer = 1.5, torchWallHolder = 1.5,
+        emberPileFireplaceLogsLightPOI = 2.0, emberPileLightPOI1 = 2.0, emberPileLightPOI2 = 2.0,
+    }
+    for name, r in pairs(src) do
+        if type(name) == 'string' and tonumber(r) then blocks[name] = math.max(0.5, math.min(20, tonumber(r))) end
+    end
+    return {
+        Enabled = cfg.Enabled ~= false,
+        Reach = math.max(10, math.min(200, tonumber(cfg.Reach) or 80)),
+        Strength = math.max(0, math.min(1, tonumber(cfg.Strength) or 1)),
+        Max = math.max(1, math.min(128, math.floor(tonumber(cfg.Max) or 64))),
+        Blocks = blocks,
+    }
+end
+
+--- The warm places for SetSnowWarmSpots from GetBlocksNamed's list (nearest first): the middle of each block, its radius.
+function D8Weather.WarmSpots(list, set)
+    local spots = {}
+    for i = 1, math.min(#list, set.Max) do
+        local b = list[i]
+        local r = set.Blocks[b.name]
+        if r then spots[#spots + 1] = { x = b.x + 0.5, y = b.y + 0.3, z = b.z + 0.5, radius = r, strength = set.Strength } end
+    end
+    return spots
+end
+
+--- A short text that changes only when the spots change, so they are sent again only then.
+function D8Weather.WarmKey(spots)
+    local parts = {}
+    for i, s in ipairs(spots) do parts[i] = string.format('%.1f,%.1f,%.1f,%.1f', s.x, s.y, s.z, s.radius) end
+    return table.concat(parts, ';')
+end

@@ -112,6 +112,22 @@ Config = {
         StepsAbove = 0.3,
     },
 
+    Warmth = {
+        -- No snow round fires near the player: bare ground within half the radius, a wet edge (needs Day8Core 0.7.239+).
+        Enabled = true,
+        -- Metres round the player to look for fires, and at most this many.
+        Reach = 80,
+        Max = 64,
+        -- 0..1: 1 = bare ground in the middle.
+        Strength = 1.0,
+        -- Block name (blocks.xml) = radius in metres. A campfire counts also when it is out.
+        Blocks = {
+            campfire = 3.0, burningBarrel = 3.0, burningBarrelPlayer = 3.0, forge = 3.5, cntWoodBurningStove = 2.0,
+            wallTorchLight = 1.5, wallTorchLightPlayer = 1.5, torchWallHolder = 1.5,
+            emberPileFireplaceLogsLightPOI = 2.0, emberPileLightPOI1 = 2.0, emberPileLightPOI2 = 2.0,
+        },
+    },
+
     -- =========================================================================
     -- Sky & Atmospheric Phenomena
     -- =========================================================================

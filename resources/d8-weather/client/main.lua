@@ -97,6 +97,7 @@ RegisterNetEvent('d8-weather:syncState', function(snapshot)
     ClientState.lookNow = true
     ClientSnow.Settings(snapshot)
     ClientWinter.Settings(snapshot)
+    ClientWarmth.Settings(snapshot)
     sendHudUpdate(true)
     if ClientState.adminOpen then
         SendNUIMessage({
