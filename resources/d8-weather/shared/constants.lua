@@ -79,35 +79,35 @@ D8Weather.Presets = {
     clear = {
         label = 'Clear',
         weather = { rain = 0.0, snow = 0.0, cloud = 0.12, fog = 0.03, wind = 4.0, temp = 68.0 },
-        atmosphere = { fogDensity = 0.04, fogHeight = 120.0, viewDistance = 750.0, cloudCoverage = 0.15 },
+        atmosphere = { fogDensity = 0.04, cloudCoverage = 0.15 },
         precip = 'none',
         phenomenon = nil,
     },
     rain = {
         label = 'Rain',
         weather = { rain = 0.72, snow = 0.0, cloud = 0.82, fog = 0.28, wind = 9.5, temp = 56.0 },
-        atmosphere = { fogDensity = 0.24, fogHeight = 85.0, viewDistance = 380.0, cloudCoverage = 0.85 },
+        atmosphere = { fogDensity = 0.24, cloudCoverage = 0.85 },
         precip = 'rain',
         phenomenon = nil,
     },
     storm = {
         label = 'Thunderstorm',
         weather = { rain = 1.0, snow = 0.0, cloud = 1.0, fog = 0.45, wind = 18.5, temp = 50.0 },
-        atmosphere = { fogDensity = 0.42, fogHeight = 70.0, viewDistance = 240.0, cloudCoverage = 1.0, sunGlow = 0.45 },
+        atmosphere = { fogDensity = 0.42, cloudCoverage = 1.0, sunGlow = 0.45 },
         precip = 'storm',
         phenomenon = nil,
     },
     snow = {
         label = 'Snowfall',
         weather = { rain = 0.0, snow = 0.65, cloud = 0.78, fog = 0.30, wind = 8.0, temp = 28.0 },
-        atmosphere = { fogDensity = 0.26, fogHeight = 90.0, viewDistance = 340.0, cloudCoverage = 0.80 },
+        atmosphere = { fogDensity = 0.26, cloudCoverage = 0.80 },
         precip = 'snow',
         phenomenon = nil,
     },
     blizzard = {
         label = 'Blizzard',
         weather = { rain = 0.0, snow = 1.0, cloud = 1.0, fog = 0.75, wind = 22.0, temp = 12.0 },
-        atmosphere = { fogDensity = 0.68, fogHeight = 60.0, viewDistance = 120.0, cloudCoverage = 1.0, sunGlow = 0.35 },
+        atmosphere = { fogDensity = 0.68, viewDistance = 120.0, cloudCoverage = 1.0, sunGlow = 0.35 },
         precip = 'blizzard',
         phenomenon = nil,
     },
@@ -116,7 +116,6 @@ D8Weather.Presets = {
         weather = { rain = 0.0, snow = 0.0, cloud = 0.65, fog = 0.38, wind = 3.5, temp = 54.0 },
         atmosphere = {
             fogDensity = 0.34,
-            fogHeight = 140.0,
             fogColor = { r = 0.50, g = 0.55, b = 0.60, a = 1.0 },
             viewDistance = 260.0,
             cloudCoverage = 0.65,
@@ -129,7 +128,6 @@ D8Weather.Presets = {
         weather = { rain = 0.0, snow = 0.0, cloud = 0.60, fog = 0.78, wind = 21.0, temp = 104.0, spectrum = 'Desert' },
         atmosphere = {
             fogDensity = 0.72,
-            fogHeight = 58.0,
             fogColor = { r = 0.76, g = 0.56, b = 0.32, a = 1.0 },
             viewDistance = 115.0,
             cloudCoverage = 0.65,
@@ -142,7 +140,6 @@ D8Weather.Presets = {
         weather = { rain = 0.88, snow = 0.0, cloud = 0.95, fog = 0.55, wind = 12.0, temp = 62.0, spectrum = 'Wasteland' },
         atmosphere = {
             fogDensity = 0.52,
-            fogHeight = 65.0,
             fogColor = { r = 0.34, g = 0.48, b = 0.24, a = 1.0 },
             viewDistance = 190.0,
             cloudCoverage = 0.95,
@@ -153,7 +150,7 @@ D8Weather.Presets = {
     hail = {
         label = 'Hailstorm',
         weather = { rain = 0.80, snow = 0.25, cloud = 0.96, fog = 0.38, wind = 16.0, temp = 36.0 },
-        atmosphere = { fogDensity = 0.35, fogHeight = 75.0, viewDistance = 260.0, cloudCoverage = 0.95 },
+        atmosphere = { fogDensity = 0.35, cloudCoverage = 0.95 },
         precip = 'hail',
         phenomenon = nil,
     },
@@ -162,7 +159,6 @@ D8Weather.Presets = {
         weather = { rain = 0.0, snow = 0.0, cloud = 0.85, fog = 0.62, wind = 11.0, temp = 78.0, spectrum = 'BurntForest' },
         atmosphere = {
             fogDensity = 0.58,
-            fogHeight = 72.0,
             fogColor = { r = 0.32, g = 0.28, b = 0.26, a = 1.0 },
             viewDistance = 165.0,
             cloudCoverage = 0.88,
@@ -173,14 +169,14 @@ D8Weather.Presets = {
     aurora = {
         label = 'Aurora Borealis',
         weather = { rain = 0.0, snow = 0.0, cloud = 0.05, fog = 0.02, wind = 3.5, temp = 24.0 },
-        atmosphere = { fogDensity = 0.02, fogHeight = 140.0, viewDistance = 750.0, moonGlow = 1.45, cloudCoverage = 0.05 },
+        atmosphere = { fogDensity = 0.02, moonGlow = 1.45, cloudCoverage = 0.05 },
         precip = 'none',
         phenomenon = 'aurora',
     },
     rainbow = {
         label = 'Rainbow',
         weather = { rain = 0.08, snow = 0.0, cloud = 0.32, fog = 0.10, wind = 5.0, temp = 66.0 },
-        atmosphere = { fogDensity = 0.10, fogHeight = 110.0, viewDistance = 680.0, sunGlow = 1.35, cloudCoverage = 0.32 },
+        atmosphere = { fogDensity = 0.10, sunGlow = 1.35, cloudCoverage = 0.32 },
         precip = 'none',
         phenomenon = 'rainbow',
     },

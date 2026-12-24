@@ -32,12 +32,13 @@ end
 local function buildBaseAtmosphere()
     local acfg = Config.Atmosphere or {}
     local opts = {}
-    if acfg.FogDensity ~= nil then opts.fogDensity = acfg.FogDensity end
-    if acfg.FogHeight ~= nil then opts.fogHeight = acfg.FogHeight end
+    -- 0.08 with 95 and 650 were the defaults until 0.1.17: they hid the far land for everybody. A config.lua copied from
+    -- that time still has them, so exactly these count as "not set".
+    if acfg.FogDensity and not (acfg.FogDensity == 0.08 and acfg.FogHeight == 95) then opts.fogDensity = acfg.FogDensity end
     if acfg.IndoorFogFactor ~= nil then opts.indoorFogFactor = acfg.IndoorFogFactor end
     if acfg.SunGlow ~= nil then opts.sunGlow = acfg.SunGlow end
     if acfg.MoonGlow ~= nil then opts.moonGlow = acfg.MoonGlow end
-    if acfg.ViewDistance ~= nil then opts.viewDistance = acfg.ViewDistance end
+    if acfg.ViewDistance and acfg.ViewDistance ~= 650 then opts.viewDistance = acfg.ViewDistance end
     if acfg.CloudCoverage ~= nil then opts.cloudCoverage = acfg.CloudCoverage end
     return opts
 end
@@ -55,7 +56,6 @@ function WeatherRefreshGlobalAtmosphere()
         if ev.kind == 'horde_fog' then
             local hcfg = (Config.Events and Config.Events.HordeFog) or {}
             opts.fogDensity = hcfg.FogDensity or 0.92
-            opts.fogHeight = hcfg.FogHeight or 45.0
             opts.viewDistance = hcfg.ViewDistance or 65.0
             opts.fogColor = { r = 0.28, g = 0.34, b = 0.28, a = 1.0 }
             opts.sunGlow = 0.25

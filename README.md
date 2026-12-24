@@ -8,7 +8,7 @@ Standalone, server-authoritative weather, atmosphere, natural disasters, surviva
 
 ## Features
 
-- **Atmosphere & Environment (A31):** Server-synced volumetric/local fog density and height, indoor fog reduction under roofs (`IsUnderRoof` / `GetSkyExposure`), sun/moon glow, view distance, cloud coverage, and per-biome spectrum overrides.
+- **Atmosphere & Environment (A31):** Server-synced fog density, indoor fog reduction under roofs (`IsUnderRoof` / `GetSkyExposure`), sun/moon glow, view distance, cloud coverage, and per-biome spectrum overrides.
 - **Precipitation & Sky Phenomena:** Rain (with screen droplets even inside vehicles), thunderstorms, snow/blizzard, hail, toxic/acid rain, ashfall/soot, desert sandstorms, aurora borealis at night in snow/forest biomes, post-rain rainbows, and desert heat mirage.
 - **Snow & Winter:** snow on the ground that grows with snowfall and melts after it (`Config.SnowCover`), footprints and tyre tracks, big slow flakes that stay outside, breath in the cold on players nearby and soft crunching steps in snow (`Config.Winter`), bare ground round fires (`Config.Warmth`), and a white Christmas with snowfall in waves for event resources.
 - **Natural Disasters & Dynamic Events:**
@@ -44,7 +44,7 @@ Standalone, server-authoritative weather, atmosphere, natural disasters, surviva
 
 Every subsystem can be toggled and tuned independently:
 
-- `Config.Atmosphere` — fog density/height, indoor fog reduction, sun/moon glow, view distance, per-biome spectrum.
+- `Config.Atmosphere` — fog density (off: the game's own fog), indoor fog reduction, sun/moon glow, view distance (off: the far land shows as far as the player's settings allow), per-biome spectrum.
 - `Config.Precipitation` — toggle rain, snow/blizzard, hail, acid rain, ashfall, sandstorm, vehicle droplets, and positional ambience audio.
 - `Config.Phenomena` — aurora borealis, post-rain rainbows, desert heat mirage.
 - `Config.SnowCover` — snow on the ground, roofs, vehicles and branches (never indoors): `Mode` `'weather'` (grows while it snows, melts when warmer than `MeltAboveF`), `'winter'` (a fixed winter everywhere) or `'off'`; always white in the snow biome (`AlwaysInSnowBiome`), `GrowMinutes`, `MeltMinutes`, `Sparkle`, `Footprints`, and big slow flakes that do not fall through roofs (`Flakes`, `FlakeSize`). Needs a Day8Core with `SetSnowCover`.

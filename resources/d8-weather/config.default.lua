@@ -22,17 +22,15 @@ Config = {
     Atmosphere = {
         -- Enable server-synced atmosphere overrides and client indoor fog reduction.
         Enabled = true,
-        -- Base global fog density multiplier (0.0 .. 1.0, nil keeps vanilla).
-        FogDensity = 0.08,
-        -- Base ground fog ceiling height in metres.
-        FogHeight = 95.0,
+        -- A base haze that is always there (0.0 .. 1.0). false: the game's own fog, thicker in foggy weather.
+        FogDensity = false,
         -- Indoor fog reduction factor when a player is under a roof (0.0 = clear indoors, 1.0 = no reduction).
         IndoorFogFactor = 0.22,
         -- Sun and moon atmospheric glow multipliers (0.0 .. 3.0).
         SunGlow = 1.05,
         MoonGlow = 1.15,
-        -- Base view distance in metres during normal weather.
-        ViewDistance = 650.0,
+        -- How far players see, in metres, in every weather. false: as far as their own settings show (the game's far land).
+        ViewDistance = false,
         -- Cloud coverage floor (0.0 .. 1.0).
         CloudCoverage = 0.35,
         -- Optional per-biome spectrum overrides (e.g. 'PineForest', 'Desert', 'Snow', 'BurntForest', 'Wasteland', 'BloodMoon').
@@ -248,7 +246,6 @@ Config = {
             DurationSec = 240,
             -- Dense fog density and reduced view distance during Horde Fog.
             FogDensity = 0.92,
-            FogHeight = 45.0,
             ViewDistance = 65.0,
             -- Seconds between eerie wave pulses (emits d8-weather:hordeFogWave).
             WaveIntervalSec = 35,
