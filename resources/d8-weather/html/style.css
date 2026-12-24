@@ -82,7 +82,9 @@ html, body {
     pointer-events: none;
 }
 
-/* Under the game's compass, centred: the free spot on the game's own HUD. Top right is the game's biome box. */
+/* The right edge below the middle: free on the game's own HUD (top right is its biome box and quests, bottom right the
+   held item, top centre the compass and the health bar of what you aim at). */
+.hud.pos-right { top: auto; bottom: 32vh; right: 16px; }
 .hud.pos-top-center { top: 10vh; right: auto; left: 50%; transform: translateX(-50%); }
 .hud.pos-top-left { top: 40px; left: 16px; right: auto; }
 .hud.pos-top-right { top: 12vh; right: 16px; }

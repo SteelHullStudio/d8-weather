@@ -72,7 +72,7 @@ function WeatherBuildClientSnapshot()
         warmth = Config.Warmth,
         ui = {
             showHudBadge = not (Config.UI and Config.UI.ShowHudBadge == false),
-            hudPosition = (Config.UI and Config.UI.HudPosition) or 'top-center',
+            hudPosition = (Config.UI and Config.UI.HudPosition) or 'right',
             enableOverlays = not (Config.UI and Config.UI.EnableOverlays == false),
             overlayOpacity = (Config.UI and Config.UI.OverlayOpacity) or 0.85,
             precipitationFps = (Config.UI and Config.UI.PrecipitationFps) or 30,
