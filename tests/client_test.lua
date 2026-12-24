@@ -55,7 +55,7 @@ for _, new in ipairs({ true, false }) do
     S.GetCurrentResourceName = function() return 'd8-weather' end
     S.CreateThread = function(fn) threads[#threads + 1] = { co = coroutine.create(fn), at = 0 } end
     S.Wait = function(ms) coroutine.yield(ms) end
-    for _, f in ipairs({ 'shared/constants.lua', 'client/effects.lua', 'client/main.lua' }) do local c = assert(loadfile(R .. f)) setfenv(c, S) c() end
+    for _, f in ipairs({ 'shared/constants.lua', 'shared/snowcover.lua', 'client/effects.lua', 'client/snowcover.lua', 'client/main.lua' }) do local c = assert(loadfile(R .. f)) setfenv(c, S) c() end
     local function run(ms, each)
         for _ = 100, ms, 100 do
             C.now = C.now + 100

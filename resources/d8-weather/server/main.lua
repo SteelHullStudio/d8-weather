@@ -65,6 +65,8 @@ function WeatherBuildClientSnapshot()
         events = eventsList,
         powerMode = WeatherState.powerMode,
         turbineCount = WeatherCountTurbines(),
+        snowCover = D8Weather.SnowCoverSettings(Config.SnowCover),
+        whiteChristmas = WeatherState.whiteChristmas,
         ui = {
             showHudBadge = not (Config.UI and Config.UI.ShowHudBadge == false),
             hudPosition = (Config.UI and Config.UI.HudPosition) or 'top-center',
@@ -112,6 +114,38 @@ exports('GetCurrentWeather', function(biome)
         spectrum = w.spectrum,
         changedAt = w.changedAt,
     }
+end)
+
+-- Snow on the ground (Config.SnowCover). Every player's game works out its own snow from the weather; these change
+-- what it starts from, for everybody.
+-- SetWhiteChristmas(true, { amount = 1, melt = 120 }): snow in every biome on top of the weather, until
+-- SetWhiteChristmas(false). melt: seconds to get there (and back when it ends).
+exports('SetWhiteChristmas', function(on, opts)
+    opts = type(opts) == 'table' and opts or {}
+    local amount = math.max(0, math.min(1, tonumber(opts.amount) or 1))
+    local melt = math.max(0, math.min(3600, tonumber(opts.melt) or 120))
+    WeatherState.whiteChristmas = on and { on = true, amount = amount, melt = melt } or { on = false, melt = melt }
+    WeatherBroadcastState()
+    return true
+end)
+
+exports('IsWhiteChristmas', function()
+    local w = WeatherState.whiteChristmas
+    return w ~= nil and w.on == true
+end)
+
+-- The snow settings as the players get them (Config.SnowCover with every field filled in) and the white Christmas.
+exports('GetSnowCover', function()
+    return { settings = D8Weather.SnowCoverSettings(Config.SnowCover), whiteChristmas = WeatherState.whiteChristmas }
+end)
+
+-- 'weather' (grows with snowfall, melts after), 'winter' (a fixed winter everywhere) or 'off', until the resource restarts.
+exports('SetSnowCoverMode', function(mode)
+    if mode ~= 'weather' and mode ~= 'winter' and mode ~= 'off' then return false end
+    Config.SnowCover = type(Config.SnowCover) == 'table' and Config.SnowCover or {}
+    Config.SnowCover.Mode = mode
+    WeatherBroadcastState()
+    return true
 end)
 
 exports('GetForecast', function(biome)

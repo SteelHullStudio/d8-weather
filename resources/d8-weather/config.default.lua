@@ -69,6 +69,36 @@ Config = {
     },
 
     -- =========================================================================
+    -- Snow on the ground (needs a Day8Core with SetSnowCover; an older one shows none)
+    -- =========================================================================
+    SnowCover = {
+        -- Snow lies on everything that faces up under the open sky: ground, roofs, vehicles, branches. Never indoors.
+        Enabled = true,
+        -- 'weather': grows while it snows and melts when it is warmer than MeltAboveF.
+        -- 'winter':  a fixed winter, WinterAmount everywhere whatever the weather (snowfall still adds to it).
+        -- 'off':     no snow on the ground.
+        Mode = 'weather',
+        -- The snow biome is always white (at least SnowBiomeAmount), also in 'weather'.
+        AlwaysInSnowBiome = true,
+        SnowBiomeAmount = 0.85,
+        -- How white a fixed winter is (0.0 .. 1.0).
+        WinterAmount = 1.0,
+        -- Minutes of full snowfall from bare ground to white (light snowfall takes longer).
+        GrowMinutes = 10,
+        -- Minutes to melt away all of it just above freezing (faster the warmer it is).
+        MeltMinutes = 25,
+        -- Warmer than this (°F) the snow melts.
+        MeltAboveF = 34,
+        -- Ice glints in the sun and under lamps (0.0 none .. 2.0 much).
+        Sparkle = 1.0,
+        -- Footprints and tyre tracks near the player that fill up again.
+        Footprints = true,
+        -- Big slow flakes that stay outside (they do not fall through roofs), many and fast in a blizzard.
+        Flakes = true,
+        FlakeSize = 1.0,
+    },
+
+    -- =========================================================================
     -- Sky & Atmospheric Phenomena
     -- =========================================================================
     Phenomena = {

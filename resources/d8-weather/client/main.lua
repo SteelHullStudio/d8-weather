@@ -95,6 +95,7 @@ RegisterNetEvent('d8-weather:syncState', function(snapshot)
     if type(snapshot) ~= 'table' then return end
     ClientState.serverSnap = snapshot
     ClientState.lookNow = true
+    ClientSnow.Settings(snapshot)
     sendHudUpdate(true)
     if ClientState.adminOpen then
         SendNUIMessage({
@@ -228,6 +229,7 @@ CreateThread(function()
                 if getStat then ClientState.gameTemp = getStat('temperature') or ClientState.gameTemp end
             end
             ClientState.lookNow = false
+            ClientSnow.Update(biome, w, wind, now)
             local underRoof = IsUnderRoof(x, y + 1.0, z)
             local skyExposure = GetSkyExposure(x, y + 1.0, z) or 1.0
 
