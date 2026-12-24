@@ -98,6 +98,16 @@ Config = {
         FlakeSize = 1.0,
     },
 
+    Winter = {
+        -- Breath in the cold on the heads of players nearby (also on a white Christmas in a warm biome).
+        Breath = true,
+        BreathBelowF = 40,
+        -- Soft crunching steps outside where snow lies (at least StepsAbove of SnowCover), for this player and those near.
+        SnowSteps = true,
+        StepVolume = 0.55,
+        StepsAbove = 0.3,
+    },
+
     -- =========================================================================
     -- Sky & Atmospheric Phenomena
     -- =========================================================================

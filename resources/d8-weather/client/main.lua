@@ -96,6 +96,7 @@ RegisterNetEvent('d8-weather:syncState', function(snapshot)
     ClientState.serverSnap = snapshot
     ClientState.lookNow = true
     ClientSnow.Settings(snapshot)
+    ClientWinter.Settings(snapshot)
     sendHudUpdate(true)
     if ClientState.adminOpen then
         SendNUIMessage({
@@ -230,6 +231,7 @@ CreateThread(function()
             end
             ClientState.lookNow = false
             ClientSnow.Update(biome, w, wind, now)
+            ClientWinter.Look(ClientState.gameTemp or w.temp)
             local underRoof = IsUnderRoof(x, y + 1.0, z)
             local skyExposure = GetSkyExposure(x, y + 1.0, z) or 1.0
 
@@ -271,4 +273,5 @@ AddEventHandler('onResourceStop', function(resourceName)
         SetNuiFocus(false, false)
     end
     ClientEffects.Cleanup()
+    ClientWinter.Cleanup()
 end)

@@ -12,6 +12,7 @@ function ClientSnow.Settings(snap)
     if type(snap) ~= 'table' then return end
     ClientSnow.set = D8Weather.SnowCoverSettings(snap.snowCover)
     ClientSnow.christmas = snap.whiteChristmas
+    ClientSnow.forced = snap.snowFloor
     ClientSnow.dirty = true
 end
 
@@ -24,7 +25,7 @@ end
 function ClientSnow.Update(biome, w, wind, nowMs)
     local set = ClientSnow.set
     if not set or not biome then return end
-    local floor = D8Weather.SnowCoverFloor(set, biome, ClientSnow.christmas)
+    local floor = D8Weather.SnowCoverFloor(set, biome, ClientSnow.christmas, ClientSnow.forced)
     if not ClientSnow.started then
         ClientSnow.started = true
         ClientSnow.state.fallen = D8Weather.SnowCoverStart(set, w)
@@ -40,6 +41,7 @@ function ClientSnow.Update(biome, w, wind, nowMs)
         local melt = 6
         if last and show < last - 0.1 then melt = 60 elseif last and show > last + 0.1 then melt = 30 end
         if ClientSnow.dirty and ClientSnow.christmas and ClientSnow.christmas.melt then melt = tonumber(ClientSnow.christmas.melt) or melt end
+        if ClientSnow.dirty and ClientSnow.forced and ClientSnow.forced.melt then melt = tonumber(ClientSnow.forced.melt) or melt end
         ClientSnow.dirty = false
         ClientSnow.shown = show
         send(show, melt, set)

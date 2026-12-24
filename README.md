@@ -10,6 +10,7 @@ Standalone, server-authoritative weather, atmosphere, natural disasters, surviva
 
 - **Atmosphere & Environment (A31):** Server-synced volumetric/local fog density and height, indoor fog reduction under roofs (`IsUnderRoof` / `GetSkyExposure`), sun/moon glow, view distance, cloud coverage, and per-biome spectrum overrides.
 - **Precipitation & Sky Phenomena:** Rain (with screen droplets even inside vehicles), thunderstorms, snow/blizzard, hail, toxic/acid rain, ashfall/soot, desert sandstorms, aurora borealis at night in snow/forest biomes, post-rain rainbows, and desert heat mirage.
+- **Snow & Winter:** snow on the ground that grows with snowfall and melts after it (`Config.SnowCover`), footprints and tyre tracks, big slow flakes that stay outside, breath in the cold on players nearby and soft crunching steps in snow (`Config.Winter`), and a white Christmas with snowfall in waves for event resources.
 - **Natural Disasters & Dynamic Events:**
   - **Thunderstorms & Lightning:** Synced sky flash, speed-of-sound delayed positional thunder, optional protection-aware damage/fire.
   - **Tornadoes:** Server-synced moving vortex path across biomes, suction/swirl pull on players and vehicles (`ApplyForceToEntity`), camera shake, roaring 3D audio, and optional protection-aware block damage.
@@ -76,9 +77,14 @@ exports['d8-weather']:StopWeatherEvent(ev and ev.id or 'all')
 local active = exports['d8-weather']:GetActiveEvents()
 local turbines = exports['d8-weather']:GetWindTurbines()
 local mode = exports['d8-weather']:GetPowerIntegrationMode() -- 'day8' | 'vanilla' | 'off'
-exports['d8-weather']:SetWhiteChristmas(true, { amount = 1, melt = 120 })  -- snow in every biome until SetWhiteChristmas(false)
+-- A white Christmas: snowfall in waves in every biome (no rain, the temperature left alone, so nobody freezes) and snow
+-- on the ground everywhere. false puts everything back; safe to call twice; undone by itself when `owner` stops.
+exports['d8-weather']:WhiteChristmas(true, { biomes = nil, heavy = 0.6, amount = 1, melt = 120, owner = 'd8-christmas' })
+exports['d8-weather']:SetSnowCover(0.8, { melt = 60, owner = 'my-event' })  -- at least this much snow on the ground; 0 = off
+exports['d8-weather']:Aurora(true, { owner = 'd8-christmas' })              -- northern lights in every biome at night; false = off
+exports['d8-weather']:SetWhiteChristmas(true, { amount = 1, melt = 120 })  -- only the snow on the ground, no snowfall
 local white = exports['d8-weather']:IsWhiteChristmas()
-local snow = exports['d8-weather']:GetSnowCover()  -- { settings = Config.SnowCover filled in, whiteChristmas }
+local snow = exports['d8-weather']:GetSnowCover()  -- { settings, whiteChristmas, christmas = { whiteChristmas, biomes, heavy, cover, aurora, owner } }
 exports['d8-weather']:SetSnowCoverMode('winter')    -- 'weather' | 'winter' | 'off', until the resource restarts
 ```
 

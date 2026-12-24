@@ -218,7 +218,8 @@ local function updateNaturalPhenomena()
             local w = D8Weather.ReadBiome(b) or {}
             local cur = WeatherState.biomePhenomena[b] or { aurora = false, rainbow = false, mirage = false }
 
-            local wantAurora = phcfg.EnableAurora ~= false
+            local forced = WeatherChristmas and WeatherChristmas.aurora ~= nil
+            local wantAurora = forced or phcfg.EnableAurora ~= false
                 and (b == 'snow' or b == 'pine_forest')
                 and isNightWindow(hour, phcfg.AuroraStartHour or 22, phcfg.AuroraEndHour or 4)
                 and (w.cloud or 0) <= 0.35
@@ -249,6 +250,11 @@ local function updateNaturalPhenomena()
     if changed then
         WeatherBroadcastState()
     end
+end
+
+--- Looks at the sky phenomena now (after Aurora on or off) instead of at the next round.
+function WeatherRefreshPhenomena()
+    updateNaturalPhenomena()
 end
 
 function WeatherInitAtmosphere()

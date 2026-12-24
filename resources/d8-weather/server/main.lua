@@ -67,6 +67,8 @@ function WeatherBuildClientSnapshot()
         turbineCount = WeatherCountTurbines(),
         snowCover = D8Weather.SnowCoverSettings(Config.SnowCover),
         whiteChristmas = WeatherState.whiteChristmas,
+        snowFloor = WeatherChristmas and WeatherChristmas.cover or nil,
+        winter = D8Weather.WinterSettings(Config.Winter),
         ui = {
             showHudBadge = not (Config.UI and Config.UI.ShowHudBadge == false),
             hudPosition = (Config.UI and Config.UI.HudPosition) or 'top-center',
@@ -118,7 +120,18 @@ end)
 
 -- Snow on the ground (Config.SnowCover). Every player's game works out its own snow from the weather; these change
 -- what it starts from, for everybody.
--- SetWhiteChristmas(true, { amount = 1, melt = 120 }): snow in every biome on top of the weather, until
+-- WhiteChristmas(true, { biomes = nil (all), heavy = 0.6, amount = 1, melt = 120, owner = 'd8-christmas' }):
+-- snowfall in waves in every biome (no rain; the temperature is left alone) and snow on the ground everywhere.
+-- WhiteChristmas(false): everything back as it was. Safe to call twice; undone by itself when the owner stops.
+exports('WhiteChristmas', function(on, opts) return WeatherWhiteChristmas(on, opts) end)
+
+-- SetSnowCover(amount, { melt = 30, owner }): at least this much snow on the ground for everybody; 0 takes it away.
+exports('SetSnowCover', function(amount, opts) return WeatherSetSnowCover(amount, opts) end)
+
+-- Aurora(true, { preset = nil, strength = 1, owner }): northern lights in every biome at night until Aurora(false).
+exports('Aurora', function(on, opts) return WeatherAurora(on, opts) end)
+
+-- SetWhiteChristmas(true, { amount = 1, melt = 120 }): only the snow on the ground in every biome (no snowfall), until
 -- SetWhiteChristmas(false). melt: seconds to get there (and back when it ends).
 exports('SetWhiteChristmas', function(on, opts)
     opts = type(opts) == 'table' and opts or {}
@@ -136,7 +149,8 @@ end)
 
 -- The snow settings as the players get them (Config.SnowCover with every field filled in) and the white Christmas.
 exports('GetSnowCover', function()
-    return { settings = D8Weather.SnowCoverSettings(Config.SnowCover), whiteChristmas = WeatherState.whiteChristmas }
+    return { settings = D8Weather.SnowCoverSettings(Config.SnowCover), whiteChristmas = WeatherState.whiteChristmas,
+        christmas = WeatherChristmasState() }
 end)
 
 -- 'weather' (grows with snowfall, melts after), 'winter' (a fixed winter everywhere) or 'off', until the resource restarts.
@@ -248,6 +262,7 @@ AddEventHandler('onResourceStart', function(resourceName)
     WeatherInitEvents()
     WeatherInitAutoDisasters()
     WeatherInitSurvival()
+    WeatherInitChristmas()
 
     WeatherState.ready = true
     WeatherBroadcastState()

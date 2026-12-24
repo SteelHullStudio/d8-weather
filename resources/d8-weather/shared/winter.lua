@@ -1,0 +1,42 @@
+-- Winter helpers: snowfall that comes in waves for a white Christmas, and when a foot takes a step. Pure functions;
+-- server/christmas.lua and client/winter.lua use them.
+
+D8Weather = D8Weather or {}
+
+--- How hard it snows at t seconds in a biome during a white Christmas: waves of a few minutes, with lulls in which a
+--- few flakes still fall. heavy 0..1 is the strongest it gets; phase gives every biome its own rhythm.
+function D8Weather.SnowWave(heavy, phase, t)
+    heavy = math.max(0, math.min(1, tonumber(heavy) or 0.6))
+    local tau = 2 * math.pi
+    local w = 0.55 + 0.30 * math.sin(tau * t / 420 + phase) + 0.20 * math.sin(tau * t / 170 + phase * 2.1)
+    return heavy * math.max(0.12, math.min(1, w))
+end
+
+--- Winter settings with every field filled in (Config.Winter may be missing in an old config.lua).
+function D8Weather.WinterSettings(cfg)
+    cfg = type(cfg) == 'table' and cfg or {}
+    local function num(k, d, lo, hi)
+        local v = tonumber(cfg[k]) or d
+        return math.max(lo, math.min(hi, v))
+    end
+    return {
+        Breath = cfg.Breath ~= false,
+        BreathBelowF = num('BreathBelowF', 40, -60, 120),
+        SnowSteps = cfg.SnowSteps ~= false,
+        StepVolume = num('StepVolume', 0.55, 0, 1),
+        StepsAbove = num('StepsAbove', 0.3, 0, 1),
+    }
+end
+
+--- One look at a walker (a table that remembers where it was): true when it has gone a step further on the ground.
+--- A jump or a teleport (more than 3 m) starts again from there; going up or down more than half a metre is no step.
+function D8Weather.StepDue(walker, x, y, z, stepLength)
+    stepLength = stepLength or 0.75
+    if not walker.x then walker.x, walker.y, walker.z = x, y, z return false end
+    local dx, dy, dz = x - walker.x, y - walker.y, z - walker.z
+    local d = math.sqrt(dx * dx + dz * dz)
+    if d > 3 or math.abs(dy) > 0.5 then walker.x, walker.y, walker.z = x, y, z return false end
+    if d < stepLength then return false end
+    walker.x, walker.y, walker.z = x, y, z
+    return true
+end

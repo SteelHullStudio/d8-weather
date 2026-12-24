@@ -1,0 +1,91 @@
+-- luajit tests/christmas_test.lua: a white Christmas with snowfall in waves, a snow cover set by another resource,
+-- northern lights on request, all undone when the resource that asked stops; and when a foot takes a step.
+local n, failed = 0, 0
+local function check(ok, what) n = n + 1 if not ok then failed = failed + 1 print('FAIL ' .. what) end end
+local R = arg[1] or 'resources/d8-weather/'
+
+-- a small stand-in for the server
+local now, handlers, writes, cleared, broadcasts = 0, {}, {}, {}, 0
+function GetCurrentResourceName() return 'd8-weather' end
+function GetGameTimer() return now end
+function AddEventHandler(name, fn) handlers[name] = handlers[name] or {} table.insert(handlers[name], fn) end
+function CreateThread() end
+function SetBiomeWeather(b, w) writes[#writes + 1] = { b = b, w = w } end
+function ClearBiomeWeather(b) cleared[#cleared + 1] = b end
+function WeatherBroadcastState() broadcasts = broadcasts + 1 end
+function WeatherRefreshGlobalAtmosphere() end
+local refreshed = 0
+function WeatherRefreshPhenomena() refreshed = refreshed + 1 end
+local applied = {}
+function WeatherApplyPreset(b, p) applied[#applied + 1] = b .. '=' .. p end
+function WeatherLog() end
+D8Weather = { Biomes = { 'pine_forest', 'desert', 'snow' } }
+function D8Weather.NormalizeBiome(b) for _, x in ipairs(D8Weather.Biomes) do if x == b then return b end end end
+function D8Weather.ToGame(w) return w end
+Config = { Atmosphere = { BiomeSpectrum = { desert = 'Desert' } } }
+WeatherState = { biomePresets = { snow = 'blizzard' }, ready = true }
+dofile(R .. 'shared/winter.lua')
+dofile(R .. 'server/christmas.lua')
+local W = D8Weather
+local function stop(res) for _, fn in ipairs(handlers.onResourceStop) do fn(res) end end
+
+-- waves
+local lo, hi = 1, 0
+for t = 0, 1800, 5 do local v = W.SnowWave(0.6, 1.7, t) lo = math.min(lo, v) hi = math.max(hi, v) end
+check(hi <= 0.6 + 1e-9 and hi > 0.5 and lo >= 0.6 * 0.12 - 1e-9 and lo < 0.2, 'waves: up to heavy, lulls with a few flakes')
+check(math.abs(W.SnowWave(0.6, 1.7, 100) - W.SnowWave(0.6, 3.4, 100)) > 0.01, 'waves: every biome its own rhythm')
+
+-- white Christmas
+check(WeatherWhiteChristmas(true, { heavy = 0.8 }) == true, 'WhiteChristmas(true) returns true')
+check(#writes == 3, 'snowfall in every biome')
+local all = true for _, x in ipairs(writes) do if x.w.temp ~= nil or x.w.rain ~= 0 or not (x.w.snow > 0) then all = false end end
+check(all, 'snow, no rain, the temperature left alone')
+check(WeatherState.whiteChristmas.on and WeatherState.whiteChristmas.amount == 1, 'and snow on the ground everywhere')
+local n0 = #writes
+WeatherWhiteChristmas(true, { heavy = 0.8 })
+check(#writes == n0 and #cleared == 0, 'twice is the same (nothing written again)')
+check(WeatherChristmasState().whiteChristmas and #WeatherChristmasState().biomes == 3 and WeatherChristmasState().owner == 'd8-christmas', 'the state says what and who')
+WeatherWhiteChristmas(false)
+check(#cleared == 3 and applied[1] == 'snow=blizzard', 'false: every biome back, the preset again')
+local spec = false for _, x in ipairs(writes) do if x.b == 'desert' and x.w.spectrum == 'Desert' then spec = true end end
+check(spec, 'false: the colour map of a biome without a preset again')
+check(WeatherState.whiteChristmas.on == false and WeatherChristmas.snow == nil, 'false: no snow on the ground from it any more')
+cleared = {}
+WeatherWhiteChristmas(false)
+check(#cleared == 0, 'false twice changes nothing')
+WeatherWhiteChristmas(true, { biomes = { 'desert', 'nowhere' }, owner = 'my-event' })
+check(#WeatherChristmasState().biomes == 1, 'only the biomes asked for (an unknown one is left out)')
+stop('d8-christmas')
+check(WeatherChristmas.snow ~= nil, 'another resource that stops changes nothing')
+stop('my-event')
+check(WeatherChristmas.snow == nil and #cleared == 1, 'the owner stops: all back by itself')
+
+-- snow cover and aurora
+WeatherSetSnowCover(0.7, { melt = 40 })
+check(WeatherChristmas.cover.amount == 0.7 and WeatherChristmas.cover.melt == 40, 'SetSnowCover: amount and melt')
+WeatherSetSnowCover(true)
+check(WeatherChristmas.cover.amount == 1, 'SetSnowCover(true) is 1')
+stop('d8-christmas')
+check(WeatherChristmas.cover.amount == 0, 'SetSnowCover: taken away when its resource stops')
+WeatherAurora(true)
+check(WeatherChristmas.aurora ~= nil and refreshed == 1 and WeatherChristmasState().aurora, 'Aurora(true): on, the sky looked at now')
+stop('d8-christmas')
+check(WeatherChristmas.aurora == nil and refreshed == 2, 'Aurora: off when its resource stops')
+
+-- floor with a set cover
+dofile(R .. 'shared/snowcover.lua')
+local set = W.SnowCoverSettings(nil)
+check(math.abs(W.SnowCoverFloor(set, 'desert', nil, { amount = 0.4 }) - 0.4) < 1e-9, 'a set snow cover is a floor everywhere')
+
+-- steps
+local wk = {}
+check(W.StepDue(wk, 0, 0, 0) == false, 'steps: the first look only remembers')
+check(W.StepDue(wk, 0.5, 0, 0) == false and W.StepDue(wk, 0.8, 0, 0) == true, 'steps: a step every 0.75 m')
+check(W.StepDue(wk, 10, 0, 0) == false and W.StepDue(wk, 10.9, 0, 0) == true, 'steps: a jump starts again there')
+check(W.StepDue(wk, 11.7, 2, 0) == false, 'steps: falling or climbing is no step')
+local ws = W.WinterSettings(nil)
+check(ws.Breath and ws.SnowSteps and ws.BreathBelowF == 40 and ws.StepVolume == 0.55, 'winter defaults without a Winter table')
+check(W.WinterSettings({ StepVolume = 5, Breath = false }).StepVolume == 1 and not W.WinterSettings({ Breath = false }).Breath, 'winter: clamped, can be switched off')
+
+print(('christmas: %d checks, %d failed'):format(n, failed))
+os.exit(failed == 0 and 0 or 1)

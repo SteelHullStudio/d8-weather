@@ -38,12 +38,13 @@ function D8Weather.SnowCoverSettings(cfg)
 end
 
 --- The least snow there is here whatever the weather does: a fixed winter, the snow biome, a white Christmas.
-function D8Weather.SnowCoverFloor(set, biome, christmas)
+function D8Weather.SnowCoverFloor(set, biome, christmas, forced)
     if not set.Enabled or set.Mode == 'off' then return 0 end
     local f = 0
     if set.Mode == 'winter' then f = set.WinterAmount end
     if set.AlwaysInSnowBiome and biome == 'snow' then f = math.max(f, set.SnowBiomeAmount) end
     if type(christmas) == 'table' and christmas.on then f = math.max(f, tonumber(christmas.amount) or 1) end
+    if type(forced) == 'table' then f = math.max(f, tonumber(forced.amount) or 0) end
     return math.max(0, math.min(1, f))
 end
 
