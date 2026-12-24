@@ -12,7 +12,10 @@ local ClientState = {
     lightningFlashUntil = 0,
 }
 
-local function sendHudUpdate()
+-- The page keeps what it has: it is told only what it does not show yet (force: a new state of the server), and
+-- everything every 10 s in case it was opened later.
+local told, toldAt = {}, -math.huge
+local function sendHudUpdate(force)
     local snap = ClientState.serverSnap
     local s = ClientState.lastSample
     if not snap or not s then return end
@@ -28,6 +31,17 @@ local function sendHudUpdate()
         activeBanner = snap.events[1]
     end
 
+    local now = GetGameTimer()
+    local temp = math.floor((ClientState.gameTemp or biomeData.temp or s.temp or 68) + 0.5)
+    local speed, dir = D8Weather.Round(s.windSpeed or 0, 1), math.floor((s.windDir or 0) + 0.5)
+    local exposure, flash = D8Weather.Round(s.skyExposure or 1, 2), now < ClientState.lightningFlashUntil
+    if not force and now - toldAt < 10000 and told.biome == s.biome and told.temp == temp and told.speed == speed and told.dir == dir
+        and told.roof == s.underRoof and told.exposure == exposure and told.flash == flash and told.forecast == s.forecast
+        and told.rain == s.rain and told.snow == s.snow and told.fog == s.fog then return end
+    toldAt = now
+    told.biome, told.temp, told.speed, told.dir, told.roof, told.exposure = s.biome, temp, speed, dir, s.underRoof, exposure
+    told.flash, told.forecast, told.rain, told.snow, told.fog = flash, s.forecast, s.rain, s.snow, s.fog
+
     SendNUIMessage({
         type = 'weatherUpdate',
         biome = s.biome,
@@ -38,27 +52,30 @@ local function sendHudUpdate()
         rain = biomeData.rain or s.rain or 0,
         snow = biomeData.snow or s.snow or 0,
         fog = biomeData.fog or s.fog or 0,
-        temp = math.floor((ClientState.gameTemp or biomeData.temp or s.temp or 68) + 0.5),
-        windSpeed = D8Weather.Round(s.windSpeed or 0, 1),
-        windDir = math.floor((s.windDir or 0) + 0.5),
+        temp = temp,
+        windSpeed = speed,
+        windDir = dir,
         windCompass = D8Weather.CompassDir(s.windDir or 0),
         underRoof = s.underRoof,
-        skyExposure = D8Weather.Round(s.skyExposure or 1, 2),
+        skyExposure = exposure,
         activeEvent = activeBanner,
         events = snap.events or {},
         forecast = s.forecast or {},
         powerMode = snap.powerMode or 'day8',
         turbineCount = snap.turbineCount or 0,
-        flash = GetGameTimer() < ClientState.lightningFlashUntil,
+        flash = flash,
         ui = uiCfg,
     })
 end
 
 -- The game's own outside temperature at the player (what its compass shows), so the badge never disagrees with it
-AddEventHandler('playerStatsChanged', function(stats)
+-- One number now and then (GetPlayerStat, in the loop below). An older Day8 has only the event, with a table of every stat
+-- up to four times a second.
+local getStat = rawget(_G, 'GetPlayerStat')
+if not getStat then AddEventHandler('playerStatsChanged', function(stats)
     if type(stats) == 'table' and type(stats.temperature) == 'number' then ClientState.gameTemp = stats.temperature end
-end)
-CreateThread(function()
+end) end
+if not getStat then CreateThread(function()
     local get = rawget(_G, 'GetPlayerStats')
     if not get then return end
     for _ = 1, 30 do
@@ -69,7 +86,7 @@ CreateThread(function()
         end
         Wait(2000)
     end
-end)
+end) end
 
 -- =============================================================================
 -- Server -> Client Net Events
@@ -77,7 +94,8 @@ end)
 RegisterNetEvent('d8-weather:syncState', function(snapshot)
     if type(snapshot) ~= 'table' then return end
     ClientState.serverSnap = snapshot
-    sendHudUpdate()
+    ClientState.lookNow = true
+    sendHudUpdate(true)
     if ClientState.adminOpen then
         SendNUIMessage({
             type = 'adminState',
@@ -165,26 +183,56 @@ end)
 -- =============================================================================
 -- Local Sampling Loop
 -- =============================================================================
+-- Two looks a second. Whoever walks, or stands in a strong wind, rain or a quake, gets all of it every time, as the camera,
+-- the sounds and the particles follow it. Whoever stands still in calm weather is looked at once in 2 s: nothing changes
+-- there but a roof that is built, a gust that starts or the temperature.
+local place = rawget(_G, 'GetPlayerPlace')
+local px, py, pz, facing = nil, nil, nil, 0.0
+
+-- Has the player moved or turned? nil without a player.
+local function moved()
+    local x, y, z, heading
+    if place then
+        x, y, z, heading = place(0.1, 1)
+        if x == false then return false end
+    else
+        local ped = PlayerPedId()
+        local pos = ped and GetEntityCoords(ped)
+        if pos then x, y, z, heading = pos.x, pos.y, pos.z, GetEntityHeading(ped) or 0.0 end
+        if x and px and math.abs(x - px) <= 0.1 and math.abs(y - py) <= 0.1 and math.abs(z - pz) <= 0.1 and math.abs(heading - facing) <= 1 then return false end
+    end
+    if not x then return nil end
+    px, py, pz, facing = x, y, z, heading or 0.0
+    return true
+end
+
 CreateThread(function()
-    local forecastTick = 0
-    local cachedForecast = {}
+    local cachedForecast, forecastAt = {}, -math.huge
+    local lookAt, readAt = -math.huge, -math.huge   -- when everything was looked at last, and when the weather was read
+    local busy, quaking = true, false
+    local w, wind, biome = {}, {}, nil
 
     while true do
         Wait(500)
-        local ped = PlayerPedId()
-        local pos = ped and GetEntityCoords(ped)
-        if pos then
-            local x, y, z = pos.x, pos.y, pos.z
-            local heading = GetEntityHeading(ped) or 0.0
-            local biome = GetBiomeAt(x, z) or 'pine_forest'
-            local w = D8Weather.ReadBiome(biome) or {}
-            local wind = GetWindAt(x, y + 1.5, z) or {}
+        local went = moved()
+        local now = GetGameTimer()
+        local quake = now < ClientEffects.earthquakeRollUntil
+        if went ~= nil and (went or busy or quake or quaking or ClientState.lookNow or now < ClientState.lightningFlashUntil + 1000 or now - lookAt >= 2000) then
+            lookAt, quaking = now, quake
+            local x, y, z = px, py, pz
+            local here = went and GetBiomeAt(x, z) or biome or GetBiomeAt(x, z) or 'pine_forest'
+            if here ~= biome or busy or ClientState.lookNow or now - readAt >= 1000 then
+                biome, readAt = here, now
+                w = D8Weather.ReadBiome(biome) or {}
+                wind = GetWindAt(x, y + 1.5, z) or {}
+                if getStat then ClientState.gameTemp = getStat('temperature') or ClientState.gameTemp end
+            end
+            ClientState.lookNow = false
             local underRoof = IsUnderRoof(x, y + 1.0, z)
             local skyExposure = GetSkyExposure(x, y + 1.0, z) or 1.0
 
-            forecastTick = forecastTick + 1
-            if forecastTick >= 10 or #cachedForecast == 0 then
-                forecastTick = 0
+            if now - forecastAt >= 5000 or #cachedForecast == 0 then
+                forecastAt = now
                 local raw = GetWeatherForecast(biome) or {}
                 local limit = (ClientState.serverSnap and ClientState.serverSnap.ui and ClientState.serverSnap.ui.forecastSlots) or 5
                 cachedForecast = {}
@@ -193,28 +241,22 @@ CreateThread(function()
                 end
             end
 
-            ClientState.lastSample = {
-                biome = biome,
-                rain = w.rain or 0,
-                snow = w.snow or 0,
-                fog = w.fog or 0,
-                temp = w.temp or 68,
-                windSpeed = wind.speed or w.wind or 0,
-                windDir = wind.dir or 0,
-                underRoof = underRoof,
-                skyExposure = skyExposure,
-                forecast = cachedForecast,
-            }
+            local s = ClientState.lastSample or {}
+            ClientState.lastSample = s
+            s.biome, s.rain, s.snow, s.fog, s.temp = biome, w.rain or 0, w.snow or 0, w.fog or 0, w.temp or 68
+            s.windSpeed, s.windDir = wind.speed or w.wind or 0, wind.dir or 0
+            s.underRoof, s.skyExposure, s.forecast = underRoof, skyExposure, cachedForecast
 
             local snap = ClientState.serverSnap
-            local uiCfg = snap and snap.ui or {}
-            local bData = snap and snap.biomes and snap.biomes[biome] or {}
-            local precip = bData.precip or 'none'
+            local uiCfg = snap and snap.ui or nil
+            local bData = snap and snap.biomes and snap.biomes[biome] or nil
+            local precip = bData and bData.precip or 'none'
+            busy = precip ~= 'none' or (wind.speed or 0) >= 10.0
 
             ClientEffects.UpdateIndoorAtmosphere(underRoof, skyExposure, uiCfg)
-            ClientEffects.UpdateCameraRoll(wind, heading, underRoof, uiCfg)
-            ClientEffects.UpdateAmbienceAudio(pos, precip, wind, uiCfg)
-            ClientEffects.UpdateLocalParticles(pos, precip, underRoof)
+            ClientEffects.UpdateCameraRoll(wind, facing, underRoof, uiCfg)
+            if uiCfg then ClientEffects.UpdateAmbienceAudio(vector3(x, y, z), precip, wind, uiCfg) end
+            ClientEffects.UpdateLocalParticles(precip ~= 'none' and vector3(x, y, z) or nil, precip, underRoof)
 
             sendHudUpdate()
         end
