@@ -4,6 +4,10 @@ Weather for 7 Days to Die servers that run [Day8](https://day8.steelhullstudio.n
 
 **More about it:** https://day8.steelhullstudio.nl/resources/r/7-d8-weather-weather-disasters
 
+**Download:** [Nexus Mods, on the Day8 Addons page](https://www.nexusmods.com/7daystodie/mods/3126) · [CurseForge](https://www.curseforge.com/sdtd/mods/day8-weather) · [GitHub releases](https://github.com/SteelHullStudio/d8-weather/releases)
+
+Install: copy `resources/d8-weather` into your server's `resources/` folder, add `ensure d8-weather` to `day8.cfg` and restart the server (Day8Core 0.7.154 or newer). Questions, bugs and ideas: [issues](https://github.com/SteelHullStudio/d8-weather/issues) or the [Day8 forum](https://day8.steelhullstudio.nl/forum/).
+
 Standalone, server-authoritative weather, atmosphere, natural disasters, survival exposure, and dynamic wind turbine resource for **7 Days to Die 3.5** on **Day8Core** (`0.7.154+`).
 
 ## Features
