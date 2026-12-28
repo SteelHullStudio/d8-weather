@@ -98,6 +98,12 @@ exports['d8-weather']:SetSnowCoverMode('winter')    -- 'weather' | 'winter' | 'o
 | `d8-weather:hordeFogWave` | `({ eventId, biome, wave, spawnZombies, players })` |
 | `d8-weather:turbineOutputChanged` | `({ id, blockName, pos, watts, previousWatts, windSpeed, skyExposure })` |
 
+## Known limits
+
+- This is an alpha version: please report what goes wrong on the [forum](https://day8.steelhullstudio.nl/forum/).
+- In rain, the effects on the screen use about two thirds of one processor core at 2560x1440. `UI.EnableOverlays = false` in `config.lua` switches them off.
+- Without a model of your own the tornado is drawn as a tall grey column. Set one in `Config.Assets`.
+
 ## License
 
 MIT — Copyright (c) 2026 Steel Hull Studio.
