@@ -91,8 +91,8 @@ Config = {
         -- The temperature (°F) in every biome during a white Christmas, shown and felt: snow at 27 °C looks wrong.
         -- 28 °F = -2 °C, cold enough for snow, mild enough not to freeze in ordinary clothes. false = each biome keeps its own.
         ChristmasTempF = 28,
-        -- Ice glints in the sun and under lamps (0.0 none .. 2.0 much).
-        Sparkle = 1.0,
+        -- Ice glints in the sun and under lamps (0.0 none .. 2.0 much). From close by they are little squares, so they are off.
+        Glints = 0.0,
         -- Footprints: the sole of a shoe, a bare foot, paws and tyres. Fresh snow fills them and thaw takes them.
         Footprints = true,
         -- Minutes a print stays when nothing falls. 0 = as long as the snow lies.

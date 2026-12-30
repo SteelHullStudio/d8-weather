@@ -9,8 +9,8 @@ local W = D8Weather
 
 local set = W.SnowCoverSettings(nil)
 check(set.Enabled and set.Mode == 'weather' and set.GrowMinutes == 10 and set.AlwaysInSnowBiome, 'defaults without a SnowCover table (an old config.lua)')
-check(W.SnowCoverSettings({ Mode = 'summer', Sparkle = 9, GrowMinutes = 'x' }).Mode == 'weather', 'an unknown mode is weather')
-check(W.SnowCoverSettings({ Sparkle = 9 }).Sparkle == 2 and W.SnowCoverSettings({ GrowMinutes = 'x' }).GrowMinutes == 10, 'clamped, a wrong type is the default')
+check(W.SnowCoverSettings({ Mode = 'summer', Glints = 9, GrowMinutes = 'x' }).Mode == 'weather', 'an unknown mode is weather')
+check(W.SnowCoverSettings({ Glints = 9 }).Glints == 2 and W.SnowCoverSettings({ GrowMinutes = 'x' }).GrowMinutes == 10, 'clamped, a wrong type is the default')
 
 -- falls and melts
 local st = { fallen = 0 }
@@ -49,7 +49,7 @@ dofile(R .. 'client/snowcover.lua')
 local C = ClientSnow
 C.Update('snow', { snow = 0, temp = 20 }, {}, 0)
 check(#sent == 0, 'nothing before the server said its settings')
-C.Settings({ snowCover = { Sparkle = 1.5 } })
+C.Settings({ snowCover = { Glints = 1.5 } })
 C.Update('snow', { snow = 0, temp = 20 }, { speed = 3 }, 1000)
 check(#sent == 1 and near(sent[1].a, 0.85) and sent[1].sparkle == 1.5, 'the snow biome at once, with the sparkle of the settings')
 C.Update('snow', { snow = 0, temp = 20 }, { speed = 3 }, 3000)
