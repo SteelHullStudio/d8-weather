@@ -51,7 +51,7 @@ Every subsystem can be toggled and tuned independently:
 - `Config.Atmosphere` — fog density (off: the game's own fog), indoor fog reduction, sun/moon glow, view distance (off: the far land shows as far as the player's settings allow), per-biome spectrum.
 - `Config.Precipitation` — toggle rain, snow/blizzard, hail, acid rain, ashfall, sandstorm, vehicle droplets, and positional ambience audio.
 - `Config.Phenomena` — aurora borealis, post-rain rainbows, desert heat mirage.
-- `Config.SnowCover` — snow on the ground, roofs, vehicles and branches (never indoors): `Mode` `'weather'` (grows while it snows, melts when warmer than `MeltAboveF`), `'winter'` (a fixed winter everywhere) or `'off'`; always white in the snow biome (`AlwaysInSnowBiome`), `GrowMinutes`, `MeltMinutes`, `Sparkle`, `Footprints`, and big slow flakes that do not fall through roofs (`Flakes`, `FlakeSize`). Needs a Day8Core with `SetSnowCover`.
+- `Config.SnowCover` — snow on the ground, roofs, vehicles and branches (never indoors): `Mode` `'weather'` (grows while it snows, melts when warmer than `MeltAboveF`), `'winter'` (a fixed winter everywhere) or `'off'`; always white in the snow biome (`AlwaysInSnowBiome`), `GrowMinutes`, `MeltMinutes`, `Glints`, `Footprints`, and big slow flakes that do not fall through roofs (`Flakes`, `FlakeSize`). Needs a Day8Core with `SetSnowCover`.
 - `Config.Events` — `Thunderstorm`, `Tornado`, `Earthquake`, `HordeFog`, `VehicleCrosswind` (with `RespectProtection = true` by default).
 - `Config.Survival` — shelter exposure threshold, environmental debuffs, acid tick damage, and T1/T2/T3 liner mitigation.
 - `Config.WindTurbines` — `PowerMode` (`'auto'`, `'day8'`, `'vanilla'`, `'off'`), update interval, cut-in/rated wind speeds, and rated watts per tier.
