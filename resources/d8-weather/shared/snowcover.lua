@@ -14,6 +14,8 @@ local DEFAULTS = {
     MeltAboveF = 32,
     Sparkle = 1.0,
     Footprints = true,
+    FootprintMinutes = 0,
+    FootprintMax = 3000,
     Flakes = true,
     FlakeSize = 1.0,
 }
@@ -34,6 +36,7 @@ function D8Weather.SnowCoverSettings(cfg)
     clamp('SnowBiomeAmount', 0, 1); clamp('WinterAmount', 0, 1)
     clamp('GrowMinutes', 0.5, 600); clamp('MeltMinutes', 0.5, 6000)
     clamp('MeltAboveF', -40, 120); clamp('Sparkle', 0, 2); clamp('FlakeSize', 0.3, 3)
+    clamp('FootprintMinutes', 0, 1440); clamp('FootprintMax', 100, 8000)
     return o
 end
 

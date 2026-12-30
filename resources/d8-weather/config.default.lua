@@ -93,8 +93,12 @@ Config = {
         ChristmasTempF = 28,
         -- Ice glints in the sun and under lamps (0.0 none .. 2.0 much).
         Sparkle = 1.0,
-        -- Footprints and tyre tracks near the player that fill up again.
+        -- Footprints: the sole of a shoe, a bare foot, paws and tyres. Fresh snow fills them and thaw takes them.
         Footprints = true,
+        -- Minutes a print stays when nothing falls. 0 = as long as the snow lies.
+        FootprintMinutes = 0,
+        -- How many prints each player's game keeps (100 .. 8000), the oldest goes first.
+        FootprintMax = 3000,
         -- Big slow flakes that stay outside (they do not fall through roofs), many and fast in a blizzard.
         Flakes = true,
         FlakeSize = 1.0,
@@ -106,8 +110,11 @@ Config = {
         BreathBelowF = 40,
         -- Soft crunching steps outside where snow lies (at least StepsAbove of SnowCover), for this player and those near.
         SnowSteps = true,
-        StepVolume = 0.55,
+        -- 0.0 .. 1.0 for a run; a walk is about half of it, sneaking less. 0 = only the game's own steps.
+        StepVolume = 0.35,
         StepsAbove = 0.3,
+        -- Metres away you still hear somebody else's.
+        StepDistance = 12,
     },
 
     Warmth = {

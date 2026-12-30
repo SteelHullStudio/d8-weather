@@ -18,7 +18,13 @@ end
 
 local function send(amount, melt, set)
     if not setCover then return end
-    pcall(setCover, amount, { melt = melt, sparkle = set.Sparkle, footprints = set.Footprints })
+    local opts = { melt = melt, sparkle = set.Sparkle, footprints = set.Footprints }
+    -- Only a Day8Core that knows real prints has AddSnowPrint; an older one refuses options it does not know.
+    if rawget(_G, 'AddSnowPrint') then
+        opts.footprintSeconds = set.FootprintMinutes * 60
+        opts.footprintMax = set.FootprintMax
+    end
+    pcall(setCover, amount, opts)
 end
 
 --- One look at the weather where the player is (biome name, the biome's weather in d8-weather's units, the wind there).

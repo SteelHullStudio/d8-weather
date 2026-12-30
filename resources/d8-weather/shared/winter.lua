@@ -34,8 +34,9 @@ function D8Weather.WinterSettings(cfg)
         Breath = cfg.Breath ~= false,
         BreathBelowF = num('BreathBelowF', 40, -60, 120),
         SnowSteps = cfg.SnowSteps ~= false,
-        StepVolume = num('StepVolume', 0.55, 0, 1),
+        StepVolume = num('StepVolume', 0.35, 0, 1),
         StepsAbove = num('StepsAbove', 0.3, 0, 1),
+        StepDistance = num('StepDistance', 12, 3, 40),
     }
 end
 
@@ -50,6 +51,33 @@ function D8Weather.StepDue(walker, x, y, z, stepLength)
     if d < stepLength then return false end
     walker.x, walker.y, walker.z = x, y, z
     return true
+end
+
+--- How far apart two steps are at this speed (m/s): the same as the footprints of Day8Core, so each print has its sound.
+function D8Weather.StepLength(speed)
+    return math.max(0.42, math.min(1.35, 0.40 + 0.135 * (speed or 0)))
+end
+
+--- How loud a step is: a walk is half of a run, a slow sneak hardly to be heard, and thick snow swallows a little.
+function D8Weather.StepLoudness(speed, amount)
+    local s = math.max(0, math.min(1, ((speed or 0) - 0.8) / 5))
+    return (0.35 + 0.65 * s) * (1 - 0.2 * math.max(0, math.min(1, amount or 0)))
+end
+
+--- The next recording out of n: never one of the last three (state remembers them), so no two steps in a row sound alike.
+function D8Weather.NextStep(state, n, random)
+    random = random or math.random
+    if n <= 1 then return 1 end
+    local keep = math.min(3, n - 1)
+    local i
+    repeat
+        i = random(1, n)
+        local again = false
+        for k = 1, keep do if state[k] == i then again = true end end
+    until not again
+    for k = keep, 2, -1 do state[k] = state[k - 1] end
+    state[1] = i
+    return i
 end
 
 --- Warmth settings with every field filled in (Config.Warmth may be missing in an old config.lua).

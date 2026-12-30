@@ -96,8 +96,19 @@ check(W.StepDue(wk, 0.5, 0, 0) == false and W.StepDue(wk, 0.8, 0, 0) == true, 's
 check(W.StepDue(wk, 10, 0, 0) == false and W.StepDue(wk, 10.9, 0, 0) == true, 'steps: a jump starts again there')
 check(W.StepDue(wk, 11.7, 2, 0) == false, 'steps: falling or climbing is no step')
 local ws = W.WinterSettings(nil)
-check(ws.Breath and ws.SnowSteps and ws.BreathBelowF == 40 and ws.StepVolume == 0.55, 'winter defaults without a Winter table')
+check(ws.Breath and ws.SnowSteps and ws.BreathBelowF == 40 and ws.StepVolume == 0.35 and ws.StepDistance == 12, 'winter defaults without a Winter table')
 check(W.WinterSettings({ StepVolume = 5, Breath = false }).StepVolume == 1 and not W.WinterSettings({ Breath = false }).Breath, 'winter: clamped, can be switched off')
+
+check(W.StepLength(2.4) > 0.6 and W.StepLength(2.4) < 0.85 and W.StepLength(6) > 1.1 and W.StepLength(30) == 1.35, 'steps: a run takes longer ones')
+check(W.StepLoudness(6, 0.5) > 1.5 * W.StepLoudness(2.4, 0.5) and W.StepLoudness(2.4, 1) < W.StepLoudness(2.4, 0.3), 'steps: a walk is softer than a run, thick snow softer than thin')
+local heard, okay, used, last = {}, true, {}, {}
+for i = 1, 400 do
+    local k = W.NextStep(heard, 8)
+    for b = 1, 3 do if last[i - b] == k then okay = false end end
+    last[i] = k used[k] = true
+end
+check(okay and #used == 8, 'steps: never one of the last three, all eight are used')
+check(W.NextStep({}, 1) == 1 and W.NextStep({ 1 }, 2) == 2, 'steps: one or two recordings work too')
 
 -- warmth
 local wset = W.WarmthSettings(nil)
