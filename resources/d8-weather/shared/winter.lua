@@ -59,9 +59,12 @@ function D8Weather.StepLength(speed)
 end
 
 --- How loud a step is: a walk is half of a run, a slow sneak hardly to be heard, and thick snow swallows a little.
+--- STEP_SOFT keeps the crunch under the game's own steps; it is here and not in the config, so servers with a StepVolume
+--- of their own get the softer steps too.
+local STEP_SOFT = 0.5
 function D8Weather.StepLoudness(speed, amount)
     local s = math.max(0, math.min(1, ((speed or 0) - 0.8) / 5))
-    return (0.35 + 0.65 * s) * (1 - 0.2 * math.max(0, math.min(1, amount or 0)))
+    return STEP_SOFT * (0.35 + 0.65 * s) * (1 - 0.2 * math.max(0, math.min(1, amount or 0)))
 end
 
 --- The next recording out of n: never one of the last three (state remembers them), so no two steps in a row sound alike.

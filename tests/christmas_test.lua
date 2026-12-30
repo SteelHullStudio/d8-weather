@@ -101,6 +101,7 @@ check(W.WinterSettings({ StepVolume = 5, Breath = false }).StepVolume == 1 and n
 
 check(W.StepLength(2.4) > 0.6 and W.StepLength(2.4) < 0.85 and W.StepLength(6) > 1.1 and W.StepLength(30) == 1.35, 'steps: a run takes longer ones')
 check(W.StepLoudness(6, 0.5) > 1.5 * W.StepLoudness(2.4, 0.5) and W.StepLoudness(2.4, 1) < W.StepLoudness(2.4, 0.3), 'steps: a walk is softer than a run, thick snow softer than thin')
+check(W.StepLoudness(9, 0) <= 0.5 and W.StepLoudness(2.4, 0.5) < 0.3, 'steps: soft, also for a runner')
 local heard, okay, used, last = {}, true, {}, {}
 for i = 1, 400 do
     local k = W.NextStep(heard, 8)
