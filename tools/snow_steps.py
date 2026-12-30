@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""snow_steps.py <out folder> <prefix> <recording> [more]: makes step sounds of recordings of one step each (ffmpeg needed).
-Mono, silence off, soft and dull (nothing below 70 Hz, little above 3 kHz), at most 0.45 s, faded in and out so that
+"""snow_steps.py <out folder> <prefix> <low> <high> <recording> [more]: makes step sounds of recordings of one step each (ffmpeg needed).
+Mono, silence off, soft and dull (nothing below <low> Hz, little above <high> Hz), at most 0.45 s, faded in and out so that
 nothing clicks, all equally loud; written as <prefix>_1.ogg and so on."""
 import array, math, os, subprocess, sys
 
@@ -11,8 +11,8 @@ def ff(args, data=None):
     return subprocess.run(['ffmpeg', '-v', 'error', '-nostdin' if data is None else '-y'] + args, input=data, stdout=subprocess.PIPE, check=True).stdout
 
 
-def step(path):
-    raw = ff(['-i', path, '-vn', '-ac', '1', '-ar', str(RATE), '-af', 'highpass=f=70,lowpass=f=3000:p=1,lowpass=f=5200', '-f', 'f32le', '-'])
+def step(path, low, high):
+    raw = ff(['-i', path, '-vn', '-ac', '1', '-ar', str(RATE), '-af', f'highpass=f={low},lowpass=f={high}:p=1,lowpass=f={high * 1.8:.0f}', '-f', 'f32le', '-'])
     x = array.array('f', raw[:len(raw) // 4 * 4])
     n = RATE // 100
     level = [math.sqrt(sum(v * v for v in x[i:i + n]) / n) for i in range(0, len(x) - n, n)]
@@ -36,11 +36,11 @@ def step(path):
 
 
 def main():
-    out, prefix, files = sys.argv[1], sys.argv[2], sys.argv[3:]
+    out, prefix, low, high, files = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5:]
     os.makedirs(out, exist_ok=True)
     k = 0
     for f in files:
-        x = step(f)
+        x = step(f, low, high)
         if x is None or len(x) < RATE * 0.08:
             print('skipped', os.path.basename(f)); continue
         k += 1

@@ -34,7 +34,7 @@ function D8Weather.WinterSettings(cfg)
         Breath = cfg.Breath ~= false,
         BreathBelowF = num('BreathBelowF', 40, -60, 120),
         SnowSteps = cfg.SnowSteps ~= false,
-        StepVolume = num('StepVolume', 0.35, 0, 1),
+        StepVolume = num('StepVolume', 0.55, 0, 1),
         StepsAbove = num('StepsAbove', 0.3, 0, 1),
         StepDistance = num('StepDistance', 12, 3, 40),
     }

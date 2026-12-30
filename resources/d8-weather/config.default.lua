@@ -111,7 +111,7 @@ Config = {
         -- Soft crunching steps outside where snow lies (at least StepsAbove of SnowCover), for this player and those near.
         SnowSteps = true,
         -- 0.0 .. 1.0 for a run; a walk is about half of it, sneaking less. 0 = only the game's own steps.
-        StepVolume = 0.35,
+        StepVolume = 0.55,
         StepsAbove = 0.3,
         -- Metres away you still hear somebody else's.
         StepDistance = 12,

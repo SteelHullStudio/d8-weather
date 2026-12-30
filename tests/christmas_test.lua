@@ -96,7 +96,7 @@ check(W.StepDue(wk, 0.5, 0, 0) == false and W.StepDue(wk, 0.8, 0, 0) == true, 's
 check(W.StepDue(wk, 10, 0, 0) == false and W.StepDue(wk, 10.9, 0, 0) == true, 'steps: a jump starts again there')
 check(W.StepDue(wk, 11.7, 2, 0) == false, 'steps: falling or climbing is no step')
 local ws = W.WinterSettings(nil)
-check(ws.Breath and ws.SnowSteps and ws.BreathBelowF == 40 and ws.StepVolume == 0.35 and ws.StepDistance == 12, 'winter defaults without a Winter table')
+check(ws.Breath and ws.SnowSteps and ws.BreathBelowF == 40 and ws.StepVolume == 0.55 and ws.StepDistance == 12, 'winter defaults without a Winter table')
 check(W.WinterSettings({ StepVolume = 5, Breath = false }).StepVolume == 1 and not W.WinterSettings({ Breath = false }).Breath, 'winter: clamped, can be switched off')
 
 check(W.StepLength(2.4) > 0.6 and W.StepLength(2.4) < 0.85 and W.StepLength(6) > 1.1 and W.StepLength(30) == 1.35, 'steps: a run takes longer ones')
@@ -109,6 +109,20 @@ for i = 1, 400 do
 end
 check(okay and #used == 8, 'steps: never one of the last three, all eight are used')
 check(W.NextStep({}, 1) == 1 and W.NextStep({ 1 }, 2) == 2, 'steps: one or two recordings work too')
+
+-- the recordings: enough of them, there, and listed for the players
+dofile((arg[1] or 'resources/d8-weather/') .. 'shared/snowsteps.lua')
+local manifest = io.open((arg[1] or 'resources/d8-weather/') .. 'resource.lua'):read('*a')
+local there = true
+for _, list in pairs(W.SnowStepFiles) do
+    if #list < 8 then there = false end
+    for _, f in ipairs(list) do
+        local h = io.open((arg[1] or 'resources/d8-weather/') .. f, 'rb')
+        if h then h:close() end
+        if not h or not manifest:find(f, 1, true) then there = false print('missing: ' .. f) end
+    end
+end
+check(there, 'steps: at least eight recordings for thin and for deep snow, all there and in the manifest')
 
 -- warmth
 local wset = W.WarmthSettings(nil)
