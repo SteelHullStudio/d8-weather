@@ -7,6 +7,7 @@ ClientWinter = { set = nil, temp = nil, me = {}, others = {}, breath = {}, heard
 -- Real recordings (CREDITS.md): dry and light for a thin layer, the deeper crunch for a thick one.
 local STEP_FILES = { thin = D8Weather.SnowStepFiles.thin, deep = D8Weather.SnowStepFiles.deep }
 local DEEP_ABOVE = 0.6   -- how much snow lies (0..1)
+local STEP_GAP = 300    -- ms: a run is not one sound a footfall but every other one, else it rattles
 local VOICES = 8         -- steps that may sound at the same time
 local BREATH = 'game:ParticleEffects/p_breath_thirdperson.prefab'
 local NEAR = 15          -- metres: players this near crunch and breathe
@@ -32,7 +33,9 @@ local function snowUnderFoot(x, y, z)
     return (GetSkyExposure(x, y + 1.0, z) or 0) > 0.5
 end
 
-local function crunch(x, y, z, entity, speed, share)
+local function crunch(wk, now, x, y, z, entity, speed, share)
+    if wk.heardAt and now - wk.heardAt < STEP_GAP then return end
+    wk.heardAt = now
     local set, amount = ClientWinter.set, ClientSnow.shown or 0
     local kind = amount >= DEEP_ABOVE and 'deep' or 'thin'
     local files = STEP_FILES[kind]
@@ -97,7 +100,7 @@ CreateThread(function()
             if c then
                 local v = pace(ClientWinter.me, c.x, c.z, now)
                 if D8Weather.StepDue(ClientWinter.me, c.x, c.y, c.z, D8Weather.StepLength(v)) and snowUnderFoot(c.x, c.y, c.z) then
-                    crunch(c.x, c.y, c.z, nil, v, 1)
+                    crunch(ClientWinter.me, now, c.x, c.y, c.z, nil, v, 1)
                 end
             end
 
@@ -114,7 +117,7 @@ CreateThread(function()
                         ClientWinter.others[id] = wk
                         local v = pace(wk, e.x, e.z, now)
                         if D8Weather.StepDue(wk, e.x, e.y, e.z, D8Weather.StepLength(v)) and snowUnderFoot(e.x, e.y, e.z) then
-                            crunch(e.x, e.y, e.z, id, v, 0.8)
+                            crunch(wk, now, e.x, e.y, e.z, id, v, 0.8)
                         end
                         if isCold then breathe(id, now) else clearBreath(id) end
                     end
